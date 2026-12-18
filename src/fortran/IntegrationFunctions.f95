@@ -244,6 +244,39 @@ contains
     return
   end subroutine functionHC
 
+  subroutine functionBorisYoshida4(VelocityArray, PositionArray, &
+    h, BetaError, FinalStep, M, Q, secondTotal, &
+    mindistcheck, DistanceTraveled, steps, TimeElapsed, counter, &
+    OLDPositionArray, OLDVelocityArray, &
+    OLDsecondTotal, MDP, MaxGyroPercent, R, firsth, &
+    CachedBfield, CachedBfieldValid) ! Boris-Yoshida 4th order (volume-preserving)
+    real(8), intent(inout) :: VelocityArray(2,3), PositionArray(3,3)
+    real(8), intent(inout) :: h, secondTotal
+    logical, intent(inout) :: mindistcheck
+    real(8), intent(in)    :: BetaError, M, Q
+    logical, intent(in)    :: FinalStep
+    real(8), intent(inout) :: DistanceTraveled, TimeElapsed
+    integer(8), intent(inout) :: steps
+    integer, intent(inout) :: counter
+    real(8), intent(inout) :: OLDPositionArray(3,3)
+    real(8), intent(inout) :: OLDVelocityArray(2,3)
+    real(8), intent(inout) :: OLDsecondTotal
+    real(8), intent(inout) :: MDP(3)
+    real(8), intent(in) :: MaxGyroPercent
+    real(8), intent(in) :: R
+    real(8), intent(in) :: firsth
+    real(8), intent(inout) :: CachedBfield(3)
+    logical, intent(inout) :: CachedBfieldValid
+
+    call BorisYoshida4(VelocityArray, PositionArray, &
+    h, BetaError, FinalStep, M, Q, secondTotal, &
+    mindistcheck, DistanceTraveled, steps, TimeElapsed, counter, &
+    OLDPositionArray, OLDVelocityArray, &
+    OLDsecondTotal, MDP, MaxGyroPercent, R, firsth, &
+    CachedBfield, CachedBfieldValid)
+    return
+  end subroutine functionBorisYoshida4
+
   subroutine IntegrationAssign(Intmode)
   implicit none
   integer(8), intent(in) :: IntMode
@@ -260,6 +293,8 @@ contains
     IntegrationPointer => function5RK  ! 5th Order Runge-Kutta (Nystrom, 6-stage)
   ELSE IF (IntMode == 7) THEN
     IntegrationPointer => functionBorisBuneman  ! Boris-Buneman Method
+  ELSE IF (IntMode == 8) THEN
+    IntegrationPointer => functionBorisYoshida4  ! Boris-Yoshida 4th order (volume-preserving)
   ELSE
     print *, "Please enter valid integration method"
   END IF

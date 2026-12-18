@@ -132,6 +132,10 @@ def get_integrationcitations(Data):
     elif Data.intmodel == "Vay":
         Data.citationlist.append("Vay2008")
 
+    elif Data.intmodel == "BY4":
+        Data.citationlist.append("Boris1970")
+        Data.citationlist.append("Yoshida1990")
+
 def get_magnetopausecitations(Data):
 
     if Data.magnetopause == "Kobel":

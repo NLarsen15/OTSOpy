@@ -117,6 +117,7 @@ igrf14.f \
 Boris_Buneman.f95 \
 Vay.f95 \
 HC.f95 \
+Boris_Yoshida4.f95 \
 field_trace_boris.f95 \
 ${WRAPPERS} \
 -m "${EXTENSION_NAME}" \

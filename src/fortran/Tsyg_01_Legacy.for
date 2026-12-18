@@ -109,8 +109,6 @@ C      PAUSE
 C      ENDIF
 C
 
-      if (PDYN .NE. parmod(1)) then
-
       PS=real(PSI,4)
       PDYN=PARMOD(1)
       DST_AST=PARMOD(2)*0.8-13.*SQRT(PDYN)
@@ -121,7 +119,6 @@ C
       G2=PARMOD(6)
       PSS=PS
 
-      end if
 
       XX=X
       YY=Y

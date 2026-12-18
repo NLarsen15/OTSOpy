@@ -50,8 +50,10 @@ def intmodel_check(intmodel: str) -> int:
          return 6
     elif intmodel == "Boris-Buneman":
          return 7
+    elif intmodel == "BY4":
+         return 8
     else:
-         print("Please enter a valid intmodel model: ""4RK"", ""5RK"", ""6RK"", ""Vay"", ""HC"", ""Boris-Buneman"" ")
+         print("Please enter a valid intmodel model: ""4RK"", ""5RK"", ""6RK"", ""Vay"", ""HC"", ""Boris-Buneman"", ""BY4"" ")
          exit()
 
 def serverdata_check(serverdata: str) -> int:

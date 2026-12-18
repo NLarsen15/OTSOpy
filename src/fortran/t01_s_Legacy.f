@@ -92,8 +92,6 @@ c
      *0.70733D0,0.30588D0,12.18290D0,40.00D0,82.76604D0,27.22990D0,
      *98.37391D0,14.39243D0,4.80011D0,7.99216D0/
 
-      if (PDYN .NE. parmod(1)) then
-
       ps=PSI
 c       
       PDYN=PARMOD(1)
@@ -105,7 +103,6 @@ c
       G3=PARMOD(6)
       PSS=PSI
 
-      end if
 
       XX=X
       YY=Y

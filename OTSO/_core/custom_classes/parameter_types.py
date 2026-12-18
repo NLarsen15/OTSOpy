@@ -189,7 +189,7 @@ class IntegrationParams(TypedDict, total=False):
 
     Controls particle tracing algorithm and boundary conditions.
     """
-    intmodel: str  # Integration method (Boris-Buneman, 4RK, Vay, HC, 6RK, 5RK)
+    intmodel: str  # Integration method (Boris-Buneman, 4RK, Vay, HC, 6RK, 5RK, BY4)
     gyropercent: float  # Gyration period percentage for time step
     minaltitude: float  # Minimum altitude (km or Re)
     maxdistance: float  # Maximum tracing distance (Re)

@@ -231,6 +231,7 @@ subroutine cutoff(Data, g8, h8, Rigidities, Allowed)
         Particle%FinalStep = .false.
         Particle%Termtype = 0
         Particle%Escaped = .false.
+        Particle%mindistcheck = .false.  ! reset the mintrapdist flag for every new particle
 
         call ParticleMass(Particle%R, Data%AtomicNumber, &
             Particle%M, Particle%Q, Particle%Z, &
@@ -272,6 +273,9 @@ subroutine cutoff(Data, g8, h8, Rigidities, Allowed)
             end if
 
             call PausePointer(Particle%PositionArray, Particle%secondTotal, Particle%FinalStep, Particle%Escaped)
+            ! mintrapdist > 0: a particle that has reached that radial distance (Re) from the
+            ! Earth's centre counts as escaped (allowed), even if it has not crossed the magnetopause.
+            if (trapdistcheck .and. Particle%mindistcheck) Particle%Escaped = .true.
 
             call Termination_checks(End8, Particle%PositionArray, Particle%Escaped, &
                 Particle%DistanceTraveled, Particle%steps, Particle%TimeElapsed, Particle%Termtype)
@@ -409,6 +413,7 @@ subroutine cone(Data, g8, h8, Rigidities, Allowed, Asymlat, Asymlong)
         Particle%FinalStep = .false.
         Particle%Termtype = 0
         Particle%Escaped = .false.
+        Particle%mindistcheck = .false.  ! reset the mintrapdist flag for every new particle
 
         call ParticleMass(Particle%R, Data%AtomicNumber, &
             Particle%M, Particle%Q, Particle%Z, &
@@ -450,6 +455,9 @@ subroutine cone(Data, g8, h8, Rigidities, Allowed, Asymlat, Asymlong)
             end if
 
             call PausePointer(Particle%PositionArray, Particle%secondTotal, Particle%FinalStep, Particle%Escaped)
+            ! mintrapdist > 0: a particle that has reached that radial distance (Re) from the
+            ! Earth's centre counts as escaped (allowed), even if it has not crossed the magnetopause.
+            if (trapdistcheck .and. Particle%mindistcheck) Particle%Escaped = .true.
 
             call Termination_checks(End8, Particle%PositionArray, Particle%Escaped, &
                 Particle%DistanceTraveled, Particle%steps, Particle%TimeElapsed, Particle%Termtype)
@@ -622,6 +630,7 @@ subroutine trajectory_full(Data, g8, h8, Rigidity, TrajectoryFile, &
     Particle%FinalStep = .false.
     Particle%Termtype = 0
     Particle%Escaped = .false.
+    Particle%mindistcheck = .false.  ! reset the mintrapdist flag for every new particle
 
     call ParticleMass(Particle%R, Data%AtomicNumber, &
         Particle%M, Particle%Q, Particle%Z, &
@@ -692,6 +701,9 @@ subroutine trajectory_full(Data, g8, h8, Rigidity, TrajectoryFile, &
                      VnewConverted(3)
 
              call PausePointer(Particle%PositionArray, Particle%secondTotal, Particle%FinalStep, Particle%Escaped)
+             ! mintrapdist > 0: a particle that has reached that radial distance (Re) from the
+             ! Earth's centre counts as escaped (allowed), even if it has not crossed the magnetopause.
+             if (trapdistcheck .and. Particle%mindistcheck) Particle%Escaped = .true.
 
              call Termination_checks(End8, Particle%PositionArray, Particle%Escaped, &
                  Particle%DistanceTraveled, Particle%steps, Particle%TimeElapsed, Particle%Termtype)
@@ -808,6 +820,7 @@ subroutine trajectory(Data, g8, h8, Rigidities, RigiditiesLen, &
         Particle%FinalStep = .false.
         Particle%Termtype = 0
         Particle%Escaped = .false.
+        Particle%mindistcheck = .false.  ! reset the mintrapdist flag for every new particle
 
         call ParticleMass(Particle%R, Data%AtomicNumber, &
             Particle%M, Particle%Q, Particle%Z, &
@@ -848,6 +861,9 @@ subroutine trajectory(Data, g8, h8, Rigidities, RigiditiesLen, &
             end if
 
             call PausePointer(Particle%PositionArray, Particle%secondTotal, Particle%FinalStep, Particle%Escaped)
+            ! mintrapdist > 0: a particle that has reached that radial distance (Re) from the
+            ! Earth's centre counts as escaped (allowed), even if it has not crossed the magnetopause.
+            if (trapdistcheck .and. Particle%mindistcheck) Particle%Escaped = .true.
 
             call Termination_checks(End8, Particle%PositionArray, Particle%Escaped, &
                 Particle%DistanceTraveled, Particle%steps, Particle%TimeElapsed, Particle%Termtype)
@@ -1026,6 +1042,7 @@ subroutine transmission(Data, g8, h8, Rigidities, Transmissions)
             Particle%FinalStep = .false.
             Particle%Termtype = 0
             Particle%Escaped = .false.
+            Particle%mindistcheck = .false.  ! reset the mintrapdist flag for every new particle
     
             call ParticleMass(Particle%R, Data%AtomicNumber, &
                 Particle%M, Particle%Q, Particle%Z, &
@@ -1067,6 +1084,9 @@ subroutine transmission(Data, g8, h8, Rigidities, Transmissions)
                 end if
     
                 call PausePointer(Particle%PositionArray, Particle%secondTotal, Particle%FinalStep, Particle%Escaped)
+                ! mintrapdist > 0: a particle that has reached that radial distance (Re) from the
+                ! Earth's centre counts as escaped (allowed), even if it has not crossed the magnetopause.
+                if (trapdistcheck .and. Particle%mindistcheck) Particle%Escaped = .true.
     
                 call Termination_checks(End8, Particle%PositionArray, Particle%Escaped, &
                     Particle%DistanceTraveled, Particle%steps, Particle%TimeElapsed, Particle%Termtype)

@@ -327,12 +327,12 @@ def cutoff(
 
             Available keys:
 
-            - `intmodel` (`str`, default="Boris-Buneman"): "4RK", "5RK", "6RK", "Vay", "HC", "Boris-Buneman"
+            - `intmodel` (`str`, default="Boris-Buneman"): "4RK", "5RK", "6RK", "Vay", "HC", "Boris-Buneman", "BY4"
             - `gyropercent` (`float`, default=1): Step size as a percentage of the gyration period. With adaptivestep=True (default) it caps each step using the local field; with adaptivestep=False the step is fixed for the whole trace at this percentage of the gyration period at the launch point
             - `minaltitude` (`float`, default=20): Minimum altitude (GDZ = km or other = Re)
             - `maxdistance` (`float`, default=100): Maximum path length travelled (Re), not distance from Earth; 0 disables this check (use 0 for long trapped-particle runs: a 0.6c proton travels 100 Re in ~4 s)
             - `maxtime` (`float`, default=0): Maximum flight time in seconds (lab frame); 0 = no limit
-            - `mintrapdist` (`float`, default=0): Minimum trapping distance
+            - `mintrapdist` (`float`, default=0): Radial distance from the Earth's centre (Re); a particle that reaches it counts as escaped (allowed) even if it has not crossed the magnetopause. 0 = off
             - `startaltitude` (`float`, default=20): Starting altitude (GDZ = km or other = Re)
             - `betaerror` (`float`, default=0.001): Maximum allowed beta error for integration steps %
             - `totalbetacheck` (`bool`, default=False): Enable cumulative beta check during integration
@@ -597,12 +597,12 @@ def cone(
 
             Available keys:
 
-            - `intmodel` (`str`, default="Boris-Buneman"): "4RK", "5RK", "6RK", "Vay", "HC", "Boris-Buneman"
+            - `intmodel` (`str`, default="Boris-Buneman"): "4RK", "5RK", "6RK", "Vay", "HC", "Boris-Buneman", "BY4"
             - `gyropercent` (`float`, default=1): Step size as a percentage of the gyration period. With adaptivestep=True (default) it caps each step using the local field; with adaptivestep=False the step is fixed for the whole trace at this percentage of the gyration period at the launch point
             - `minaltitude` (`float`, default=20): Minimum altitude (GDZ = km or other = Re)
             - `maxdistance` (`float`, default=100): Maximum path length travelled (Re), not distance from Earth; 0 disables this check (use 0 for long trapped-particle runs: a 0.6c proton travels 100 Re in ~4 s)
             - `maxtime` (`float`, default=0): Maximum flight time in seconds (lab frame); 0 = no limit
-            - `mintrapdist` (`float`, default=0): Minimum trapping distance
+            - `mintrapdist` (`float`, default=0): Radial distance from the Earth's centre (Re); a particle that reaches it counts as escaped (allowed) even if it has not crossed the magnetopause. 0 = off
             - `startaltitude` (`float`, default=20): Starting altitude (GDZ = km or other = Re)
             - `betaerror` (`float`, default=0.001): Maximum allowed beta error for integration steps %
             - `totalbetacheck` (`bool`, default=False): Enable cumulative beta check during integration
@@ -874,12 +874,12 @@ def planet(
 
             Available keys:
 
-            - `intmodel` (`str`, default="Boris-Buneman"): "4RK", "5RK", "6RK", "Vay", "HC", "Boris-Buneman"
+            - `intmodel` (`str`, default="Boris-Buneman"): "4RK", "5RK", "6RK", "Vay", "HC", "Boris-Buneman", "BY4"
             - `gyropercent` (`float`, default=1): Step size as a percentage of the gyration period. With adaptivestep=True (default) it caps each step using the local field; with adaptivestep=False the step is fixed for the whole trace at this percentage of the gyration period at the launch point
             - `minaltitude` (`float`, default=20): Minimum altitude (GDZ = km or other = Re)
             - `maxdistance` (`float`, default=100): Maximum path length travelled (Re), not distance from Earth; 0 disables this check (use 0 for long trapped-particle runs: a 0.6c proton travels 100 Re in ~4 s)
             - `maxtime` (`float`, default=0): Maximum flight time in seconds (lab frame); 0 = no limit
-            - `mintrapdist` (`float`, default=0): Minimum trapping distance
+            - `mintrapdist` (`float`, default=0): Radial distance from the Earth's centre (Re); a particle that reaches it counts as escaped (allowed) even if it has not crossed the magnetopause. 0 = off
             - `startaltitude` (`float`, default=20): Starting altitude (GDZ = km or other = Re)
             - `betaerror` (`float`, default=0.001): Maximum allowed beta error for integration steps %
             - `totalbetacheck` (`bool`, default=False): Enable cumulative beta check during integration
@@ -1126,12 +1126,12 @@ def trajectory(
 
             Available keys:
 
-            - `intmodel` (`str`, default="Boris-Buneman"): "4RK", "5RK", "6RK", "Vay", "HC", "Boris-Buneman"
+            - `intmodel` (`str`, default="Boris-Buneman"): "4RK", "5RK", "6RK", "Vay", "HC", "Boris-Buneman", "BY4"
             - `gyropercent` (`float`, default=1): Step size as a percentage of the gyration period. With adaptivestep=True (default) it caps each step using the local field; with adaptivestep=False the step is fixed for the whole trace at this percentage of the gyration period at the launch point
             - `minaltitude` (`float`, default=20): Minimum altitude (GDZ = km or other = Re)
             - `maxdistance` (`float`, default=100): Maximum path length travelled (Re), not distance from Earth; 0 disables this check (use 0 for long trapped-particle runs: a 0.6c proton travels 100 Re in ~4 s)
             - `maxtime` (`float`, default=0): Maximum flight time in seconds (lab frame); 0 = no limit
-            - `mintrapdist` (`float`, default=0): Minimum trapping distance
+            - `mintrapdist` (`float`, default=0): Radial distance from the Earth's centre (Re); a particle that reaches it counts as escaped (allowed) even if it has not crossed the magnetopause. 0 = off
             - `startaltitude` (`float`, default=20): Starting altitude (GDZ = km or other = Re)
             - `betaerror` (`float`, default=0.001): Maximum allowed beta error for integration steps %
             - `totalbetacheck` (`bool`, default=False): Enable cumulative beta check during integration
@@ -1390,12 +1390,12 @@ def flight(
 
             Available keys:
 
-            - `intmodel` (`str`, default="Boris-Buneman"): "4RK", "5RK", "6RK", "Vay", "HC", "Boris-Buneman"
+            - `intmodel` (`str`, default="Boris-Buneman"): "4RK", "5RK", "6RK", "Vay", "HC", "Boris-Buneman", "BY4"
             - `gyropercent` (`float`, default=1): Step size as a percentage of the gyration period. With adaptivestep=True (default) it caps each step using the local field; with adaptivestep=False the step is fixed for the whole trace at this percentage of the gyration period at the launch point
             - `minaltitude` (`float`, default=20): Minimum altitude (GDZ = km or other = Re)
             - `maxdistance` (`float`, default=100): Maximum path length travelled (Re), not distance from Earth; 0 disables this check (use 0 for long trapped-particle runs: a 0.6c proton travels 100 Re in ~4 s)
             - `maxtime` (`float`, default=0): Maximum flight time in seconds (lab frame); 0 = no limit
-            - `mintrapdist` (`float`, default=0): Minimum trapping distance
+            - `mintrapdist` (`float`, default=0): Radial distance from the Earth's centre (Re); a particle that reaches it counts as escaped (allowed) even if it has not crossed the magnetopause. 0 = off
             - `startaltitude` (`float`, default=20): Starting altitude (GDZ = km or other = Re)
             - `betaerror` (`float`, default=0.001): Maximum allowed beta error for integration steps %
             - `totalbetacheck` (`bool`, default=False): Enable cumulative beta check during integration
@@ -2062,12 +2062,12 @@ def transmission(
 
             Available keys:
 
-            - `intmodel` (`str`, default="Boris-Buneman"): "4RK", "5RK", "6RK", "Vay", "HC", "Boris-Buneman"
+            - `intmodel` (`str`, default="Boris-Buneman"): "4RK", "5RK", "6RK", "Vay", "HC", "Boris-Buneman", "BY4"
             - `gyropercent` (`float`, default=1): Step size as a percentage of the gyration period. With adaptivestep=True (default) it caps each step using the local field; with adaptivestep=False the step is fixed for the whole trace at this percentage of the gyration period at the launch point
             - `minaltitude` (`float`, default=20): Minimum altitude (GDZ = km or other = Re)
             - `maxdistance` (`float`, default=100): Maximum path length travelled (Re), not distance from Earth; 0 disables this check (use 0 for long trapped-particle runs: a 0.6c proton travels 100 Re in ~4 s)
             - `maxtime` (`float`, default=0): Maximum flight time in seconds (lab frame); 0 = no limit
-            - `mintrapdist` (`float`, default=0): Minimum trapping distance
+            - `mintrapdist` (`float`, default=0): Radial distance from the Earth's centre (Re); a particle that reaches it counts as escaped (allowed) even if it has not crossed the magnetopause. 0 = off
             - `startaltitude` (`float`, default=20): Starting altitude (GDZ = km or other = Re)
             - `betaerror` (`float`, default=0.001): Maximum allowed beta error for integration steps %
             - `totalbetacheck` (`bool`, default=False): Enable cumulative beta check during integration
@@ -2333,12 +2333,12 @@ def skymap(
 
             Available keys:
 
-            - `intmodel` (`str`, default="Boris-Buneman"): "4RK", "5RK", "6RK", "Vay", "HC", "Boris-Buneman"
+            - `intmodel` (`str`, default="Boris-Buneman"): "4RK", "5RK", "6RK", "Vay", "HC", "Boris-Buneman", "BY4"
             - `gyropercent` (`float`, default=1): Step size as a percentage of the gyration period. With adaptivestep=True (default) it caps each step using the local field; with adaptivestep=False the step is fixed for the whole trace at this percentage of the gyration period at the launch point
             - `minaltitude` (`float`, default=20): Minimum altitude (GDZ = km or other = Re)
             - `maxdistance` (`float`, default=100): Maximum path length travelled (Re), not distance from Earth; 0 disables this check (use 0 for long trapped-particle runs: a 0.6c proton travels 100 Re in ~4 s)
             - `maxtime` (`float`, default=0): Maximum flight time in seconds (lab frame); 0 = no limit
-            - `mintrapdist` (`float`, default=0): Minimum trapping distance
+            - `mintrapdist` (`float`, default=0): Radial distance from the Earth's centre (Re); a particle that reaches it counts as escaped (allowed) even if it has not crossed the magnetopause. 0 = off
             - `startaltitude` (`float`, default=20): Starting altitude (GDZ = km or other = Re)
             - `betaerror` (`float`, default=0.001): Maximum allowed beta error for integration steps %
             - `totalbetacheck` (`bool`, default=False): Enable cumulative beta check during integration

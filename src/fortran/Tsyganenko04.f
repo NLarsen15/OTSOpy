@@ -99,7 +99,6 @@ c
       DATA IOPGEN,IOPTT,IOPB,IOPR/0,0,0,0/
 C
 c
-      if (PDYN .ne. PARMOD(1)) then
       PDYN=PARMOD(1)
       DST_AST=PARMOD(2)*0.8D0-13.D0*SQRT(PDYN)
       BYIMF=PARMOD(3)
@@ -113,7 +112,6 @@ C
       W6=PARMOD(10)
 
       PSS=PS
-      end if
 
       XX=X
       YY=Y

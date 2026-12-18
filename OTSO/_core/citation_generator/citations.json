@@ -91,6 +91,10 @@
     "Boberg1995": {
       "citation": "Boberg, P. R., Tylka, A. J., Adams Jr., J. H., Flückiger, E. O., and Kobel, E., Geomagnetic transmission of solar energetic protons during the geomagnetic disturbances of October 1989, Geophysical Research Letters, Volume 22(9), pp. 1133-1136, 1995.",
       "doi": "10.1029/95GL00948"
+    },
+    "Yoshida1990": {
+      "citation": "Yoshida, H., Construction of higher order symplectic integrators, Physics Letters A, Volume 150(5-7), pp. 262-268, 1990.",
+      "doi": "10.1016/0375-9601(90)90092-3"
     }
   }
 }
