@@ -14,6 +14,7 @@ def skymap(
     from dataclasses import fields
     from ._core.otso_functions import otso_skymap
     from ._core.data_classes.skymap_data import SkymapData
+    from ._core.utils import field_grid_utils
 
     allowed = {f.name for f in fields(SkymapData)}
 
@@ -118,7 +119,8 @@ def skymap(
         minzenith = kwargs["minzenith"],
         maxazimuth = kwargs["maxazimuth"],
         minazimuth = kwargs["minazimuth"],
-        max_degree = kwargs["max_degree"]
+        max_degree = kwargs["max_degree"],
+        **field_grid_utils.grid_kwargs(kwargs)
     )
 
     skymap = otso_skymap.OTSO_skymap(SkymapDataInstance)

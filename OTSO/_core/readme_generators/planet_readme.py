@@ -15,7 +15,7 @@ def READMEPlanet(Data: 'PlanetData', EventDate, Printtime, custom_coords_provide
 
     Internal = InternalModelCheck(Data.internalmag)
 
-    External = ExternalModelCheck(Data.model)
+    External = ExternalModelCheck(Data.model, Data)
     
     PauseModel = MagnetopauseModelCheck(Data.magnetopauseinput, Data.spheresize)
 

@@ -23,7 +23,7 @@ def prepare_fortran_cutoff(Positioninfo: list, DataInstance: CutoffData):
     IntModel = DataInstance.integrationmodel
     IOPT = DataInstance.IOPT
     WindArray = DataInstance.windarray
-    Magnetopauseinput = DataInstance.magnetopauseinput
+    Magnetopauseinput = getattr(DataInstance, "_grid_pause", None) or DataInstance.magnetopauseinput
     CoordinateSystem = DataInstance.coordsystem
     MaxStepPercent = DataInstance.maxsteppercent
     FixedStep = DataInstance.fixedstep
@@ -109,7 +109,7 @@ def prepare_fortran_cone(Positioninfo: list, DataInstance: CutoffData):
     IntModel = DataInstance.integrationmodel
     IOPT = DataInstance.IOPT
     WindArray = DataInstance.windarray
-    Magnetopauseinput = DataInstance.magnetopauseinput
+    Magnetopauseinput = getattr(DataInstance, "_grid_pause", None) or DataInstance.magnetopauseinput
     CoordinateSystem = DataInstance.coordsystem
     MaxStepPercent = DataInstance.maxsteppercent
     FixedStep = DataInstance.fixedstep
@@ -192,7 +192,7 @@ def prepare_fortran_trajectory(Positioninfo: list, DataInstance: TrajectoryData)
     IntModel = DataInstance.integrationmodel
     IOPT = DataInstance.IOPT
     WindArray = DataInstance.windarray
-    Magnetopauseinput = DataInstance.magnetopauseinput
+    Magnetopauseinput = getattr(DataInstance, "_grid_pause", None) or DataInstance.magnetopauseinput
     CoordinateSystem = DataInstance.coordsystem
     MaxStepPercent = DataInstance.maxsteppercent
     FixedStep = DataInstance.fixedstep
@@ -327,7 +327,7 @@ def prepare_fortran_flight(Positioninfo: list,
     IntModel = DataInstance.integrationmodel
     IOPT = IOPTinput
     WindArray = WindArrayinput
-    Magnetopauseinput = DataInstance.magnetopauseinput
+    Magnetopauseinput = getattr(DataInstance, "_grid_pause", None) or DataInstance.magnetopauseinput
     CoordinateSystem = DataInstance.coordsystem
     MaxStepPercent = DataInstance.maxsteppercent
     FixedStep = DataInstance.fixedstep
@@ -415,7 +415,7 @@ def prepare_fortran_trace(Positioninfo: list, DataInstance: TraceData):
     IntModel = DataInstance.integrationmodel
     IOPT = DataInstance.IOPT
     WindArray = DataInstance.windarray
-    Magnetopauseinput = DataInstance.magnetopauseinput
+    Magnetopauseinput = getattr(DataInstance, "_grid_pause", None) or DataInstance.magnetopauseinput
     CoordinateSystem = DataInstance.coordsys
     MaxStepPercent = DataInstance.maxsteppercent
     EndParams = DataInstance.endparams
@@ -473,7 +473,7 @@ def prepare_fortran_transmission(Positioninfo: list, DataInstance: CutoffData):
     IntModel = DataInstance.integrationmodel
     IOPT = DataInstance.IOPT
     WindArray = DataInstance.windarray
-    Magnetopauseinput = DataInstance.magnetopauseinput
+    Magnetopauseinput = getattr(DataInstance, "_grid_pause", None) or DataInstance.magnetopauseinput
     #CoordinateSystem = "GSM"
     MaxStepPercent = DataInstance.maxsteppercent
     FixedStep = DataInstance.fixedstep
@@ -558,7 +558,7 @@ def prepare_fortran_skymap(Positioninfo: list, DataInstance: SkymapData):
     IntModel = DataInstance.integrationmodel
     IOPT = DataInstance.IOPT
     WindArray = DataInstance.windarray
-    Magnetopauseinput = DataInstance.magnetopauseinput
+    Magnetopauseinput = getattr(DataInstance, "_grid_pause", None) or DataInstance.magnetopauseinput
     CoordinateSystem = DataInstance.coordsystem
     MaxStepPercent = DataInstance.maxsteppercent
     FixedStep = DataInstance.fixedstep

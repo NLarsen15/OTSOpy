@@ -11,7 +11,7 @@ def READMEMagfield(EventDate: date, Data: MagfieldData, Printtime: float) -> str
 
     Internal = InternalModelCheck(Data.internalmag)
 
-    External = ExternalModelCheck(Data.model)
+    External = ExternalModelCheck(Data.model, Data)
 
     today = date.today()
     result.append(f"\n")

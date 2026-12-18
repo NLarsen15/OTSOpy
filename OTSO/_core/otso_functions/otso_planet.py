@@ -15,10 +15,12 @@ import json
 
 from ..livedata import file_clean
 from ..inputs import planet_inputs
+from ..utils import field_grid_utils
 from ..fortran_calls import planet
 from ..readme_generators import planet_readme
 from ..data_classes.planet_data import PlanetData
 
+@field_grid_utils.with_cleanup
 def OTSO_planet(PlanetDataInstance: 'PlanetData') -> list:
 
     # ----------------------------------------------------------
@@ -26,6 +28,7 @@ def OTSO_planet(PlanetDataInstance: 'PlanetData') -> list:
     # ----------------------------------------------------------
 
     planet_inputs.PlanetInputs(PlanetDataInstance)
+    field_grid_utils.prepare(PlanetDataInstance)
 
     PlanetDataInstance.custom_coords_provided = (
         PlanetDataInstance.array_of_lats_and_longs is not None

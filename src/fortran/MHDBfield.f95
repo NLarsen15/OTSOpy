@@ -1,6 +1,7 @@
 subroutine MHDField(InputPosition,secondTotal,outputBfield)
     USE Interpolation
     USE SharedParameters
+    USE MagnetoPause, only: SubResult
     implicit none
     real(8) :: x_target, y_target, z_target, InputPosition(3),InputPositionTEMP(3)
     real(8) :: Bx_target, By_target, Bz_target, outputBfieldTemp(3)
@@ -26,6 +27,8 @@ subroutine MHDField(InputPosition,secondTotal,outputBfield)
     z_target = targetposition(3)
 
     call Interpolate(x_target, y_target, z_target, n_x, n_y, n_z, Bx_target,By_target,Bz_target)
+
+    if (grid_outside_hit) SubResult = 1
     
     outputBfieldTemp(1) = Bx_target
     outputBfieldTemp(2) = By_target

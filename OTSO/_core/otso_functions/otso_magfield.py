@@ -9,13 +9,16 @@ from tqdm import tqdm
 
 from ..livedata import file_clean
 from ..inputs import magfield_inputs
+from ..utils import field_grid_utils
 from ..fortran_calls import magfield
 from ..readme_generators import magfield_readme
 from ..data_classes.magfield_data import MagfieldData
 
+@field_grid_utils.with_cleanup
 def OTSO_magfield(MagfieldDataInstance: MagfieldData) -> list:
 
     magfield_inputs.MagFieldInputs(MagfieldDataInstance)
+    field_grid_utils.prepare(MagfieldDataInstance)
 
     ChildProcesses = []
     results = []

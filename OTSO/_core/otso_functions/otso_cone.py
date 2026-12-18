@@ -12,17 +12,20 @@ import json
 from ..custom_classes import cores
 from ..livedata import file_clean
 from ..inputs import cone_inputs
+from ..utils import field_grid_utils
 from ..fortran_calls import cone
 from ..readme_generators import cone_readme
 from ..data_classes.cone_data import ConeData
 
 
+@field_grid_utils.with_cleanup
 def OTSO_cone(ConeDataInstance: ConeData) -> list:
 
     File = tempfile.NamedTemporaryFile(delete=False, suffix=".json").name
     lock = mp.Lock()
 
     cone_inputs.ConeInputs(ConeDataInstance)
+    field_grid_utils.prepare(ConeDataInstance)
 
     ChildProcesses = []
     results = []

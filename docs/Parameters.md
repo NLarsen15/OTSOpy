@@ -62,6 +62,7 @@ When a solar-wind-driven Tsyganenko model (TSY96, TSY01, TSY01S, TSY04, TSY15N, 
 |---|---|---|
 | [`asymptotic_params`](params/asymptotic_params.md) | `AsymptoticParams` | Asymptotic viewing directions at fixed rigidity or energy levels. |
 | [`transmission_params`](params/transmission_params.md) | `TransmissionParams` | Transmission function settings. |
+| [`footprint_params`](params/footprint_params.md) | `FootprintParams` | Field line footprints along a flight path. |
 | [`coordinate_params`](params/coordinate_params.md) | `CoordinateParams` | Coordinate systems for inputs and results. |
 
 ## Run settings

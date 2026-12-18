@@ -103,3 +103,9 @@ class TransmissionData:
     threadnum: Optional[int] = field(default=None)
     citationlist: list = field(default_factory=list)
     citationstring: Optional[str] = field(default=None)
+    fieldmode: str = "analytic"
+    gridres: float = 0.2
+    gridextent: Optional[Sequence[float]] = field(default=None)
+    gridinterp: str = "monotonic"
+    gridmemory: Optional[float] = field(default=None)
+    fieldgrid_shape: Optional[Sequence[int]] = field(default=None)

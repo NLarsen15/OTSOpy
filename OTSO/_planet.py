@@ -12,6 +12,7 @@ def planet(
     from dataclasses import fields
     from ._core.otso_functions import otso_planet
     from ._core.data_classes.planet_data import PlanetData
+    from ._core.utils import field_grid_utils
 
     allowed = {f.name for f in fields(PlanetData)}
 
@@ -134,7 +135,8 @@ def planet(
         transmission = kwargs['transmission'],
         transmissionsamples = kwargs['transmissionsamples'],
         transmissionRstep = kwargs['transmissionRstep'],
-        max_degree = kwargs["max_degree"]
+        max_degree = kwargs["max_degree"],
+        **field_grid_utils.grid_kwargs(kwargs)
     )
 
     planet = otso_planet.OTSO_planet(PlanetDataInstance)

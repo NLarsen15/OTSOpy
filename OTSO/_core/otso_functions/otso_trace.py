@@ -15,14 +15,17 @@ import json
 
 from ..livedata import file_clean
 from ..inputs import planet_inputs
+from ..utils import field_grid_utils
 from ..inputs import trace_inputs
 from ..fortran_calls import trace
 from ..readme_generators import trace_readme
 from ..data_classes.trace_data import TraceData
 
+@field_grid_utils.with_cleanup
 def OTSO_trace(TraceDataInstance: TraceData) -> list:
 
     trace_inputs.TraceInputs(TraceDataInstance)
+    field_grid_utils.prepare(TraceDataInstance)
 
     gc.enable()
 
@@ -214,7 +217,7 @@ def OTSO_trace(TraceDataInstance: TraceData) -> list:
 
 def parse_key(key):
     lat, lon = key.split('_')
-    return (int(lat), int(lon))
+    return (float(lat), float(lon))
 
 
 

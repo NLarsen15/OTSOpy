@@ -14,6 +14,7 @@ import copy
 from ..custom_classes import cores
 from ..livedata import file_clean
 from ..inputs import flight_inputs
+from ..utils import field_grid_utils
 from ..fortran_calls import flight
 from ..readme_generators import flight_readme
 from ..data_classes.flight_data import FlightData
@@ -39,6 +40,10 @@ def _worker_copy(instance: FlightData) -> FlightData:
 
 
 def OTSO_flight(FlightDataInstance: FlightData) -> list:
+
+    if str(FlightDataInstance.fieldmode).lower() != "analytic":
+        raise ValueError("fieldmode='grid' is not supported by flight(): a field grid is only valid for one date. "
+                         "Use fieldmode='analytic'.")
 
     flight_inputs.FlightInputs(FlightDataInstance)
 
@@ -283,14 +288,8 @@ def read_and_parse_jsons(File, Data):
 
             rigidity_results.append(
             {
-                "Date": record["Date"],
-                "Latitude": record["Latitude"],
-                "Longitude": record["Longitude"],
-                f"Altitude [{altunit}]": record[f"Altitude [{altunit}]"],
-                "Ru [GV]": record["Ru [GV]"],
-                "Rc [GV]": record["Rc [GV]"],
-                "Rl [GV]": record["Rl [GV]"],
-                "PTF": record["PTF"],
+                key: value for key, value in record.items()
+                if key not in ("asymptotic", "transmission")
             }
             )
 

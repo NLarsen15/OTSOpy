@@ -8,7 +8,8 @@ module Interpolation
     !MHDA = grid vector potential values (only populated/used when
     !interp_method == 3, "divfree" - see _build_vector_potential in
     !mhd_utils.py and InterpolateDivFree below)
-    real(8), allocatable :: MHDposition(:,:,:,:), MHDB(:,:,:,:), MHDA(:,:,:,:)
+    !node (i,j,k) is at XU_axis(i), YU_axis(j), ZU_axis(k)
+    real(8), allocatable :: MHDB(:,:,:,:), MHDA(:,:,:,:)
 
     !n_xyz = length of arrays in xyz axis
     integer(4) :: n_x, n_y, n_z
@@ -45,6 +46,11 @@ module Interpolation
     !Set once at grid load time (MHDstartupSorted), consumed every call.
     integer :: interp_method = 0
 
+    !MHDoutside = 1 where a gridded model (fieldmode="grid") is outside its own magnetopause
+    integer(4), allocatable :: MHDoutside(:,:,:)
+    logical :: use_outside = .false.
+    logical :: grid_outside_hit = .false.
+
     !THREAD SPECIFIC VARIABLES
     logical :: first_region
     logical :: first_region_check = .true.
@@ -55,7 +61,7 @@ module Interpolation
 
     !$omp threadprivate(has_last_region, first_region, &
     !$omp               first_region_val, first_region_check, &
-    !$omp               last_region)
+    !$omp               last_region, grid_outside_hit)
 
 contains
 
@@ -435,6 +441,8 @@ subroutine Interpolate(x_target, y_target, z_target, n_x, n_y, n_z, Bx_out, By_o
 
     min_dist = 1.0E30
 
+    grid_outside_hit = use_outside
+
    !print*, x_res
 
     if (x_target > MaxX .or. y_target > MaxY .or. z_target > MaxZ) GOTO 100
@@ -454,9 +462,9 @@ subroutine Interpolate(x_target, y_target, z_target, n_x, n_y, n_z, Bx_out, By_o
         y_round = floor(y_target / y_res) * y_res
         z_round = floor(z_target / z_res) * z_res
 
-        i0 = nint((x_round - MHDposition(1,1,1,1)) / x_res) + 1
-        j0 = nint((y_round - MHDposition(1,1,1,2)) / y_res) + 1
-        k0 = nint((z_round - MHDposition(1,1,1,3)) / z_res) + 1
+        i0 = nint((x_round - XU_axis(1)) / x_res) + 1
+        j0 = nint((y_round - YU_axis(1)) / y_res) + 1
+        k0 = nint((z_round - ZU_axis(1)) / z_res) + 1
 
         i0 = min(max(i0, 1), n_x)
         j0 = min(max(j0, 1), n_y)
@@ -493,6 +501,13 @@ subroutine Interpolate(x_target, y_target, z_target, n_x, n_y, n_z, Bx_out, By_o
     j1 = min(j0 + 1, n_y)
     k1 = min(k0 + 1, n_z)
 
+    if (use_outside) then
+        grid_outside_hit = MHDoutside( &
+            merge(i0, i1, abs(x_target - XU_axis(i0)) <= abs(x_target - XU_axis(i1))), &
+            merge(j0, j1, abs(y_target - YU_axis(j0)) <= abs(y_target - YU_axis(j1))), &
+            merge(k0, k1, abs(z_target - ZU_axis(k0)) <= abs(z_target - ZU_axis(k1)))) /= 0
+    end if
+
     !print *, region
 
     !print *, "Target Position:", x_round, y_round, z_round
@@ -503,14 +518,14 @@ subroutine Interpolate(x_target, y_target, z_target, n_x, n_y, n_z, Bx_out, By_o
     !print *, "MinZ:   ", MHDposition(start_idx_x_region(region), start_idx_y_region(region), start_idx_z_region(region), 3)
     !print *, "MaxZ:   ", MHDposition(end_idx_x_region(region), end_idx_y_region(region), end_idx_z_region(region), 3)
 
-    !print *, "(", MHDposition(i0,j0,k0,1), ",", MHDposition(i0,j0,k0,2), ",", MHDposition(i0,j0,k0,3), ")"
-    !print *, "(", MHDposition(i1,j0,k0,1), ",", MHDposition(i1,j0,k0,2), ",", MHDposition(i1,j0,k0,3), ")"
-    !print *, "(", MHDposition(i0,j1,k0,1), ",", MHDposition(i0,j1,k0,2), ",", MHDposition(i0,j1,k0,3), ")"
-    !print *, "(", MHDposition(i1,j1,k0,1), ",", MHDposition(i1,j1,k0,2), ",", MHDposition(i1,j1,k0,3), ")"
-    !print *, "(", MHDposition(i0,j0,k1,1), ",", MHDposition(i0,j0,k1,2), ",", MHDposition(i0,j0,k1,3), ")"
-    !print *, "(", MHDposition(i1,j0,k1,1), ",", MHDposition(i1,j0,k1,2), ",", MHDposition(i1,j0,k1,3), ")"
-    !print *, "(", MHDposition(i0,j1,k1,1), ",", MHDposition(i0,j1,k1,2), ",", MHDposition(i0,j1,k1,3), ")"
-    !print *, "(", MHDposition(i1,j1,k1,1), ",", MHDposition(i1,j1,k1,2), ",", MHDposition(i1,j1,k1,3), ")"
+    !print *, "(", XU_axis(i0), ",", YU_axis(j0), ",", ZU_axis(k0), ")"
+    !print *, "(", XU_axis(i1), ",", YU_axis(j0), ",", ZU_axis(k0), ")"
+    !print *, "(", XU_axis(i0), ",", YU_axis(j1), ",", ZU_axis(k0), ")"
+    !print *, "(", XU_axis(i1), ",", YU_axis(j1), ",", ZU_axis(k0), ")"
+    !print *, "(", XU_axis(i0), ",", YU_axis(j0), ",", ZU_axis(k1), ")"
+    !print *, "(", XU_axis(i1), ",", YU_axis(j0), ",", ZU_axis(k1), ")"
+    !print *, "(", XU_axis(i0), ",", YU_axis(j1), ",", ZU_axis(k1), ")"
+    !print *, "(", XU_axis(i1), ",", YU_axis(j1), ",", ZU_axis(k1), ")"
 
     !print *, "(", MHDB(i0,j0,k0,1), ",", MHDB(i0,j0,k0,2), ",", MHDB(i0,j0,k0,3), ")"
     !print *, "(", MHDB(i1,j0,k0,1), ",", MHDB(i1,j0,k0,2), ",", MHDB(i1,j0,k0,3), ")"
@@ -523,8 +538,8 @@ subroutine Interpolate(x_target, y_target, z_target, n_x, n_y, n_z, Bx_out, By_o
 
     if (interp_method == 0) then
 
-    if (MHDposition(i1,j0,k0,1) /= MHDposition(i0,j0,k0,1)) then
-    xd = (x_target - MHDposition(i0,j0,k0,1)) / (MHDposition(i1,j0,k0,1) - MHDposition(i0,j0,k0,1))
+    if (XU_axis(i1) /= XU_axis(i0)) then
+    xd = (x_target - XU_axis(i0)) / (XU_axis(i1) - XU_axis(i0))
     if (xd < 1.0E-10) then
     xd = 0.0
     end if
@@ -532,8 +547,8 @@ subroutine Interpolate(x_target, y_target, z_target, n_x, n_y, n_z, Bx_out, By_o
         xd = 0.0
     end if
 
-    if (MHDposition(i0,j1,k0,2) /= MHDposition(i0,j0,k0,2)) then
-    yd = (y_target - MHDposition(i0,j0,k0,2)) / (MHDposition(i0,j1,k0,2) - MHDposition(i0,j0,k0,2))
+    if (YU_axis(j1) /= YU_axis(j0)) then
+    yd = (y_target - YU_axis(j0)) / (YU_axis(j1) - YU_axis(j0))
     if (yd < 1.0E-10) then
     yd = 0.0
     end if
@@ -541,8 +556,8 @@ subroutine Interpolate(x_target, y_target, z_target, n_x, n_y, n_z, Bx_out, By_o
         yd = 0.0
     end if
 
-    if (MHDposition(i0,j0,k1,3) /= MHDposition(i0,j0,k0,3)) then
-    zd = (z_target - MHDposition(i0,j0,k0,3)) / (MHDposition(i0,j0,k1,3) - MHDposition(i0,j0,k0,3))
+    if (ZU_axis(k1) /= ZU_axis(k0)) then
+    zd = (z_target - ZU_axis(k0)) / (ZU_axis(k1) - ZU_axis(k0))
     if (zd < 1.0E-10) then
     zd = 0.0
     end if

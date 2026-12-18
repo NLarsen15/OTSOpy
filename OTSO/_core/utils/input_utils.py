@@ -293,6 +293,17 @@ def asymptotic_check(asymptotic: str, unit: str) -> None:
         print("Please enter a valid asymptotic value: ""YES"" or ""NO"" ")
         exit()
 
+def footprint_check(footprint: bool, footprintaltitude: float, cutoff_comp: str, transmission: bool) -> None:
+    if footprint not in [True, False]:
+        print("Please enter a valid footprint value: True or False")
+        exit()
+    if footprintaltitude < 0:
+        print("Please enter a footprintaltitude of 0 km or more")
+        exit()
+    if cutoff_comp == "NONE" and transmission:
+        print("Transmission functions need the cutoff: please select a cutoff_comp other than ""NONE"" ")
+        exit()
+
 def DataCheck(ServerData: int, LiveData: int, EventDate: datetime):
        current_date = datetime.now(timezone.utc).replace(tzinfo=None)
        if (ServerData == 1 or LiveData == 1) and EventDate > current_date:

@@ -9,6 +9,7 @@ def magfield(Locations, **kwargs):
     from dataclasses import fields
     from ._core.otso_functions import otso_magfield
     from ._core.data_classes.magfield_data import MagfieldData
+    from ._core.utils import field_grid_utils
 
     # Set corenum if not provided in kwargs
     if 'corenum' not in kwargs or kwargs['corenum'] is None:
@@ -81,7 +82,8 @@ def magfield(Locations, **kwargs):
        MHDgridtype = kwargs['MHDgridtype'],
        MHDinterpolation = kwargs['MHDinterpolation'],
        Verbose = kwargs['Verbose'],
-       max_degree = kwargs["max_degree"]
+       max_degree = kwargs["max_degree"],
+       **field_grid_utils.grid_kwargs(kwargs)
    )
 
     magfield = otso_magfield.OTSO_magfield(MagfieldDataInstance)

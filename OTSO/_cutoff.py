@@ -15,6 +15,7 @@ def cutoff(
     from dataclasses import fields
     from ._core.otso_functions import otso_cutoff
     from ._core.data_classes.cutoff_data import CutoffData
+    from ._core.utils import field_grid_utils
 
     allowed = {f.name for f in fields(CutoffData)}
 
@@ -121,7 +122,8 @@ def cutoff(
         transmission = kwargs['transmission'],
         transmissionsamples = kwargs['transmissionsamples'],
         transmissionRstep = kwargs['transmissionRstep'],
-        max_degree = kwargs["max_degree"]
+        max_degree = kwargs["max_degree"],
+        **field_grid_utils.grid_kwargs(kwargs)
     )
 
     cutoff = otso_cutoff.OTSO_cutoff(CutoffDataInstance)

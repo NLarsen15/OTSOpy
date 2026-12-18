@@ -1272,7 +1272,7 @@ type(FortranData), intent(in) :: Data
 ! -----------------------------
 ! Locals
 ! -----------------------------
-integer(4) :: idir, nPlus, nMinus, inte, result
+integer(4) :: idir, nPlus, nMinus, inte
 real(8) :: Bsign
 real(8) :: Wind8(25), Date8(6), PositionIN8(5), End8(4)
 real(8) :: g8(Data%gaussianlength), h8(Data%gaussianlength)
@@ -1348,14 +1348,16 @@ do idir = 1, 2
     call ParticleVelocities(PositionIN8, Particle%R, Date8, Particle%PositionArray, &
             Particle%lambda, Particle%secondTotal, &
             Data%inputcoord, Particle%VelocityArray)
-    Result = 0
     Particle%DistanceTraveled = 0.0d0
 
-    do while (Result == 0)
+    do while (Particle%Termtype == 0)
 
         call Boris_FieldTrace_Advanced(Particle%PositionArray, Particle%secondTotal, &
-        Particle%DistanceTraveled, Bsign, Bfield)
-        
+        Particle%DistanceTraveled, Bsign, 10000.0d0, Bfield)
+        Particle%steps = Particle%steps + 1
+
+        call PausePointer(Particle%PositionArray, Particle%secondTotal, Particle%FinalStep, Particle%Escaped)
+
         call Termination_checks(End8, Particle%PositionArray, Particle%Escaped, &
                 Particle%DistanceTraveled, Particle%steps, Particle%TimeElapsed, Particle%Termtype)
 
@@ -1392,10 +1394,6 @@ do idir = 1, 2
             end if
         end if
 
-        if (Particle%DistanceTraveled/1000.d0 > End8(2)*Re_km) exit
-        if (Result == 1) exit
-        if (Particle%PositionArray(1,1) < End8(1) ) exit
-
     end do
     Particle = ParticleData()
     SubResult = 0  ! clear the Tsyganenko magnetopause flag left by the previous particle
@@ -1408,7 +1406,7 @@ do inte = min(nMinus,MaxSteps), 1, -1
     !print *, LineMinus(inte,:)
 end do
 
-do inte = 2, min(nPlus,MaxSteps)
+do inte = 1, min(nPlus,MaxSteps)
     write(io_unit,'(*(G0.6,:,","))') LinePlus(inte,:)
     !print *, "nPlus = ", nPlus, "inte = ", inte
     !print *, LinePlus(inte,:)
@@ -1419,6 +1417,164 @@ close(io_unit)
 deallocate(LinePlus, LineMinus)
 
 end subroutine FieldTrace
+
+! **********************************************************************************************************************
+! Subroutine FieldFootprint:
+!            subroutine that traces the magnetic field line through a point in both directions and returns only
+!            the footprints at FootAltitude [km], the termination of each direction and the minimum field strength
+!            along the line. The line itself is not stored.
+!            Footprint = (/ LatN, LongN, FoundN, TermN, LatS, LongS, FoundS, TermS, Bmin [nT], R at Bmin [Re] /)
+! **********************************************************************************************************************
+subroutine FieldFootprint(Data, FootAltitude, g8, h8, Footprint)
+USE omp_lib
+USE SharedParameters
+USE GEOPACK1
+USE GEOPACK2
+USE CUSTOMGAUSS
+USE SolarWind
+USE MagneticFieldFunctions
+USE MagnetopauseFunctions
+USE IntegrationFunctions
+implicit none
+
+type(ParticleData) :: Particle
+type(FortranData), intent(in) :: Data
+real(8), intent(in) :: FootAltitude
+real(8), intent(out) :: Footprint(10)
+
+integer(4) :: idir, other
+real(8) :: Bsign, StepSize, w, BfieldMag, Rad, Bmin, Rmin, StartAltitude
+real(8) :: Wind8(25), Date8(6), PositionIN8(5), End8(4)
+real(8) :: g8(Data%gaussianlength), h8(Data%gaussianlength)
+real(8) :: Bfield(3), OldGDZ(3), NewGDZ(3)
+real(8) :: DownCross(2,2), UpCross(2,2)
+logical :: DownFound(2), UpFound(2)
+integer(4) :: Termination(2)
+integer(8), parameter :: MaxSteps = 1000000
+
+Wind8            = real(Data%Wind,       kind=8)
+Date8            = real(Data%Date,       kind=8)
+PositionIN8      = real(Data%PositionIN, kind=8)
+End8             = real(Data%End,        kind=8)
+model            = Data%mode
+optimise_tsy     = Data%optimise_tsy
+mintrapdist      = Data%trapdist
+totalbetacheck   = Data%totalbetacheck
+trapdistcheck    = Data%trapdistcheck
+adaptivestep     = Data%adapt
+year             = int(Data%Date(1))
+day              = int(Data%Date(2))
+hour             = int(Data%Date(3))
+minute           = int(Data%Date(4))
+secondINT        = int(Data%Date(5))
+Ginput           = g8
+Hinput           = h8
+Gaussianlen      = Data%gaussianlength
+degreemax        = Data%maxdegree
+spheresize       = Data%sphere
+
+End8(1) = min(End8(1), FootAltitude)
+
+call initializeWind(Wind8, Data%IOPT, Data%mode)
+call initializeCustomGauss(model)
+call MagneticFieldAssign(model)
+call MagnetopauseAssign(Data%Pause)
+call IntegrationAssign(Data%IntMode)
+
+DownFound = .false.
+UpFound = .false.
+DownCross = 0.0d0
+UpCross = 0.0d0
+Bmin = huge(1.0d0)
+Rmin = 0.0d0
+
+! idir = 1 follows B (northern footprint), idir = 2 follows -B (southern footprint)
+do idir = 1, 2
+
+    if (idir == 1) then
+        Bsign = 1.0d0
+    else
+        Bsign = -1.0d0
+    end if
+
+    Particle = ParticleData()
+    SubResult = 0
+    Particle%R = 1
+
+    call ParticleVelocities(PositionIN8, Particle%R, Date8, Particle%PositionArray, &
+            Particle%lambda, Particle%secondTotal, &
+            Data%inputcoord, Particle%VelocityArray)
+
+    OldGDZ = Particle%PositionArray(1,:)
+    StartAltitude = OldGDZ(1)
+
+    do while (Particle%Termtype == 0)
+
+        Rad = norm2(Particle%PositionArray(3,:))
+        StepSize = min(max(20000.0d0, 0.01d0*(Rad - 1.0d0)*Re_m), 200000.0d0)
+
+        call Boris_FieldTrace_Advanced(Particle%PositionArray, Particle%secondTotal, &
+        Particle%DistanceTraveled, Bsign, StepSize, Bfield)
+        Particle%steps = Particle%steps + 1
+
+        NewGDZ = Particle%PositionArray(1,:)
+
+        BfieldMag = norm2(Bfield)*1.0d9
+        if (BfieldMag < Bmin) then
+            Bmin = BfieldMag
+            Rmin = norm2(Particle%PositionArray(3,:))
+        end if
+
+        if (OldGDZ(1) < FootAltitude .and. NewGDZ(1) >= FootAltitude .and. .not. UpFound(idir)) then
+            w = (FootAltitude - OldGDZ(1))/(NewGDZ(1) - OldGDZ(1))
+            UpCross(idir,1) = OldGDZ(2) + w*(NewGDZ(2) - OldGDZ(2))
+            UpCross(idir,2) = modulo(OldGDZ(3) + w*(modulo(NewGDZ(3) - OldGDZ(3) + 540.0d0, 360.0d0) - 180.0d0), 360.0d0)
+            UpFound(idir) = .true.
+        end if
+
+        if (OldGDZ(1) >= FootAltitude .and. NewGDZ(1) < FootAltitude) then
+            w = (OldGDZ(1) - FootAltitude)/(OldGDZ(1) - NewGDZ(1))
+            DownCross(idir,1) = OldGDZ(2) + w*(NewGDZ(2) - OldGDZ(2))
+            DownCross(idir,2) = modulo(OldGDZ(3) + w*(modulo(NewGDZ(3) - OldGDZ(3) + 540.0d0, 360.0d0) - 180.0d0), 360.0d0)
+            DownFound(idir) = .true.
+            Particle%Termtype = -1
+            exit
+        end if
+
+        call PausePointer(Particle%PositionArray, Particle%secondTotal, Particle%FinalStep, Particle%Escaped)
+
+        call Termination_checks(End8, Particle%PositionArray, Particle%Escaped, &
+                Particle%DistanceTraveled, Particle%steps, Particle%TimeElapsed, Particle%Termtype)
+
+        if (Particle%Termtype == 0 .and. Particle%steps >= MaxSteps) Particle%Termtype = -3
+
+        OldGDZ = NewGDZ
+
+    end do
+
+    Termination(idir) = Particle%Termtype
+
+end do
+
+! a start below FootAltitude lies on its own footprint: use where the line first rises through FootAltitude
+do idir = 1, 2
+    other = 3 - idir
+    if (.not. DownFound(idir) .and. StartAltitude < FootAltitude .and. UpFound(other)) then
+        DownCross(idir,:) = UpCross(other,:)
+        DownFound(idir) = .true.
+    end if
+end do
+
+Footprint(1:2) = DownCross(1,:)
+Footprint(3) = merge(1.0d0, 0.0d0, DownFound(1))
+Footprint(4) = real(Termination(1), kind=8)
+Footprint(5:6) = DownCross(2,:)
+Footprint(7) = merge(1.0d0, 0.0d0, DownFound(2))
+Footprint(8) = real(Termination(2), kind=8)
+Footprint(9) = Bmin
+Footprint(10) = Rmin
+
+end subroutine FieldFootprint
 ! **********************************************************************************************************************
 
 
@@ -1460,7 +1616,7 @@ end subroutine FieldTrace
 
 
 
-subroutine MHDstartupSorted(XU, YU, ZU, MHDposition_in, MHDB_in, MHDA_in, nx_split, ny_split, nz_split, &
+subroutine MHDstartupSorted(XU, YU, ZU, MHDB_in, MHDA_in, nax, nay, naz, nx_split, ny_split, nz_split, &
                             mix,max,miy,may,miz,maz, &
                             region_order_in, start_x, end_x, start_y, end_y, start_z, end_z, &
                             num_regions,XUlen, YUlen, ZUlen, uniform_grid, interp_method_in)
@@ -1471,12 +1627,10 @@ subroutine MHDstartupSorted(XU, YU, ZU, MHDposition_in, MHDB_in, MHDA_in, nx_spl
   ! Inputs
   integer(4) :: XUlen, YUlen, ZUlen, num_regions
   real(8) :: XU(XUlen), YU(YUlen), ZU(ZUlen)
-  real(8) :: MHDposition_in(XUlen, YUlen, ZUlen, 3)
   real(8) :: MHDB_in(XUlen, YUlen, ZUlen, 3)
-  ! MHDA_in: vector potential grid, only meaningful when
-  ! interp_method_in == 3 ("divfree") - see _build_vector_potential in
-  ! mhd_utils.py. A zero array is passed harmlessly for the other methods.
-  real(8) :: MHDA_in(XUlen, YUlen, ZUlen, 3)
+  ! MHDA_in: vector potential, grid-sized for "divfree", 1 x 1 x 1 otherwise
+  integer(4) :: nax, nay, naz
+  real(8) :: MHDA_in(nax, nay, naz, 3)
   integer(4) :: region_order_in(num_regions)
   integer(4) :: start_x(num_regions), end_x(num_regions)
   integer(4) :: start_y(num_regions), end_y(num_regions)
@@ -1506,13 +1660,10 @@ subroutine MHDstartupSorted(XU, YU, ZU, MHDposition_in, MHDB_in, MHDA_in, nx_spl
   ! Allocate and copy fields. Deallocate first if this isn't the first MHD
   ! grid loaded in this process (e.g. a session that switches MHDfile between
   ! calls) - allocating an already-allocated variable is a runtime error.
-  if (allocated(MHDposition)) deallocate(MHDposition)
   if (allocated(MHDB)) deallocate(MHDB)
   if (allocated(MHDA)) deallocate(MHDA)
-  allocate(MHDposition(n_x, n_y, n_z, 3))
   allocate(MHDB(n_x, n_y, n_z, 3))
-  allocate(MHDA(n_x, n_y, n_z, 3))
-  MHDposition = MHDposition_in
+  allocate(MHDA(nax, nay, naz, 3))
   MHDB = MHDB_in
   MHDA = MHDA_in
 
@@ -1556,7 +1707,25 @@ subroutine MHDstartupSorted(XU, YU, ZU, MHDposition_in, MHDB_in, MHDA_in, nx_spl
   is_uniform_grid = uniform_grid
   interp_method = interp_method_in
 
+  if (allocated(MHDoutside)) deallocate(MHDoutside)
+  use_outside = .false.
+  grid_outside_hit = .false.
+
 end subroutine MHDstartupSorted
+
+subroutine MHDsetOutside(flags, XUlen, YUlen, ZUlen)
+  use Interpolation
+  implicit none
+  integer(4) :: XUlen, YUlen, ZUlen
+  integer(4) :: flags(XUlen, YUlen, ZUlen)
+
+  if (allocated(MHDoutside)) deallocate(MHDoutside)
+  allocate(MHDoutside(XUlen, YUlen, ZUlen))
+  MHDoutside = flags
+  use_outside = .true.
+  grid_outside_hit = .false.
+
+end subroutine MHDsetOutside
 
 subroutine gse2gswTSY15(date, position_gse, Wind, gOTSO, &
     hOTSO, glen, position_gsw)

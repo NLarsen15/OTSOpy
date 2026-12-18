@@ -284,10 +284,16 @@ class ComputationParams(TypedDict, total=False):
     threadnum: Optional[int]  # Number of threads per core
     Verbose: bool           # Enable verbose output
     delim: str              # Delimiter for output formatting
-    
+    fieldmode: str          # "analytic" or "grid"
+    gridres: float          # Grid spacing near Earth (Re)
+    gridextent: Optional[Sequence[float]]  # Grid box in Re, GSM
+    gridinterp: str         # Grid interpolation
+    gridmemory: Optional[float]  # RAM limit for the grid (GB)
+
     # Default values
     DEFAULTS = {
-        "corenum": None, "threadnum": 1, "Verbose": True, "delim": ";"
+        "corenum": None, "threadnum": 1, "Verbose": True, "delim": ";",
+        "fieldmode": "analytic", "gridres": 0.2, "gridextent": None, "gridinterp": "monotonic", "gridmemory": None
     } # type: ignore
 
 
@@ -457,4 +463,17 @@ class TransmissionParams(TypedDict, total=False):
 
     DEFAULTS = {
         "transmission": False, "transmissionsamples": 20, "transmissionRstep": 0.001
+    } # type: ignore
+
+class FootprintParams(TypedDict, total=False):
+    """Field line footprint parameters.
+
+    Controls the footprints of the field line through each flight point
+    """
+
+    footprint: bool
+    footprintaltitude: float
+
+    DEFAULTS = {
+        "footprint": False, "footprintaltitude": 100
     } # type: ignore

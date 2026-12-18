@@ -42,13 +42,15 @@ from ._core.custom_classes.parameter_types import (
     AsymptoticParams,
     TransmissionParams,
     SkymapParams,
+    FootprintParams,
     DEFAULTS_SOURCE
 )
 
 _PARAM_GROUPS = {cls.__name__: cls for cls in (
     SolarWindParams, GeomagneticParams, TsyganenkoParams, DateTimeParams, MagFieldParams,
     IntegrationParams, CoordinateParams, ParticleParams, RigidityParams, ComputationParams,
-    DataRetrievalParams, CustomFieldParams, GridParams, AsymptoticParams, TransmissionParams, SkymapParams)}
+    DataRetrievalParams, CustomFieldParams, GridParams, AsymptoticParams, TransmissionParams, SkymapParams,
+    FootprintParams)}
 
 # Inputs each solar-wind-driven Tsyganenko model reads (see SolarWindModule.f95). The Kp-driven
 # models (TSY87, TSY89, TSY89c, TSY89_refit) are left out: TSY89c is the default external model,
@@ -362,6 +364,11 @@ def cutoff(
             - `corenum` (`int`, default=None): Number of CPU cores for multicore processing
             - `threadnum` (`int`, default=None): Number of threads per CPU core for Fortran computations
             - `Verbose` (`bool`, default=True): Enable verbose output
+            - `fieldmode` (`str`, default="analytic"): "analytic" evaluates the external field at every step; "grid" evaluates it once on a 3-D grid (GSM) and interpolates it (faster for expensive models such as TA16_RBF). Not with externalmag="MHD"
+            - `gridres` (`float`, default=0.2): Grid spacing near Earth (Re); doubles at 4, 8 and 16 Re, capped at 1 Re
+            - `gridextent` (`tuple`, default=None): Grid box (xmin, xmax, ymin, ymax, zmin, zmax) in Re, GSM; None = (-80, 15, -30, 30, -30, 30). Zero field outside it
+            - `gridinterp` (`str`, default="monotonic"): "monotonic", "trilinear", "tricubic" or "divfree"
+            - `gridmemory` (`float`, default=None): RAM limit (GB); each worker holds its own copy of the grid. None = 85% of the available RAM
             - `delim` (`str`, default=";"): Delimiter for asymptotic output formatting
 
         data_retrieval_params (DataRetrievalParams): Data retrieval.
@@ -632,6 +639,11 @@ def cone(
             - `corenum` (`int`, default=None): Number of CPU cores for multicore processing
             - `threadnum` (`int`, default=None): Number of threads per CPU core for Fortran computations
             - `Verbose` (`bool`, default=True): Enable verbose output
+            - `fieldmode` (`str`, default="analytic"): "analytic" evaluates the external field at every step; "grid" evaluates it once on a 3-D grid (GSM) and interpolates it (faster for expensive models such as TA16_RBF). Not with externalmag="MHD"
+            - `gridres` (`float`, default=0.2): Grid spacing near Earth (Re); doubles at 4, 8 and 16 Re, capped at 1 Re
+            - `gridextent` (`tuple`, default=None): Grid box (xmin, xmax, ymin, ymax, zmin, zmax) in Re, GSM; None = (-80, 15, -30, 30, -30, 30). Zero field outside it
+            - `gridinterp` (`str`, default="monotonic"): "monotonic", "trilinear", "tricubic" or "divfree"
+            - `gridmemory` (`float`, default=None): RAM limit (GB); each worker holds its own copy of the grid. None = 85% of the available RAM
             - `delim` (`str`, default=";"): Delimiter for asymptotic output formatting
 
         data_retrieval_params (DataRetrievalParams): Data retrieval.
@@ -923,6 +935,11 @@ def planet(
             - `corenum` (`int`, default=None): Number of CPU cores for multicore processing
             - `threadnum` (`int`, default=None): Number of threads per CPU core for Fortran computations
             - `Verbose` (`bool`, default=True): Enable verbose output
+            - `fieldmode` (`str`, default="analytic"): "analytic" evaluates the external field at every step; "grid" evaluates it once on a 3-D grid (GSM) and interpolates it (faster for expensive models such as TA16_RBF). Not with externalmag="MHD"
+            - `gridres` (`float`, default=0.2): Grid spacing near Earth (Re); doubles at 4, 8 and 16 Re, capped at 1 Re
+            - `gridextent` (`tuple`, default=None): Grid box (xmin, xmax, ymin, ymax, zmin, zmax) in Re, GSM; None = (-80, 15, -30, 30, -30, 30). Zero field outside it
+            - `gridinterp` (`str`, default="monotonic"): "monotonic", "trilinear", "tricubic" or "divfree"
+            - `gridmemory` (`float`, default=None): RAM limit (GB); each worker holds its own copy of the grid. None = 85% of the available RAM
             - `delim` (`str`, default=";"): Delimiter for asymptotic output formatting
 
         data_retrieval_params (DataRetrievalParams): Data retrieval.
@@ -1161,6 +1178,11 @@ def trajectory(
 
             - `corenum` (`int`, default=None): Number of CPU cores for multicore processing
             - `Verbose` (`bool`, default=True): Enable verbose output
+            - `fieldmode` (`str`, default="analytic"): "analytic" evaluates the external field at every step; "grid" evaluates it once on a 3-D grid (GSM) and interpolates it (faster for expensive models such as TA16_RBF). Not with externalmag="MHD"
+            - `gridres` (`float`, default=0.2): Grid spacing near Earth (Re); doubles at 4, 8 and 16 Re, capped at 1 Re
+            - `gridextent` (`tuple`, default=None): Grid box (xmin, xmax, ymin, ymax, zmin, zmax) in Re, GSM; None = (-80, 15, -30, 30, -30, 30). Zero field outside it
+            - `gridinterp` (`str`, default="monotonic"): "monotonic", "trilinear", "tricubic" or "divfree"
+            - `gridmemory` (`float`, default=None): RAM limit (GB); each worker holds its own copy of the grid. None = 85% of the available RAM
 
         data_retrieval_params (DataRetrievalParams): Data retrieval.
 
@@ -1289,6 +1311,8 @@ def flight(
     asymptotic_params: AsymptoticParams = {},
     # transmission parameters grouped
     transmission_params: TransmissionParams = {}, # transmission,transmissionsamples,transmissionRstep
+    # footprint parameters grouped
+    footprint_params: FootprintParams = {}, # footprint,footprintaltitude
 ) -> list:
     """
     Compute cosmic-ray cutoff rigidities along a flight path using OTSO.
@@ -1296,14 +1320,14 @@ def flight(
     Calculates cutoff rigidities at specified time-varying locations, typically
     used for aircraft or satellite trajectory analysis. Supports automatic
     space weather data retrieval based on flight times. On request the asymptotic
-    viewing directions and transmission functions can be computed as well.
+    viewing directions, transmission functions and field line footprints can be computed as well.
 
     Args:
         latitudes (list): Latitude coordinates along flight path.
         longitudes (list): Longitude coordinates along flight path.
         dates (list): Date/time stamps for each location (datetime objects).
         altitudes (list): Altitude coordinates in km along flight path.
-        cutoff_comp (str): Cutoff computation method ("Vertical", "Apparent", "Custom").
+        cutoff_comp (str): Cutoff computation method ("Vertical", "Apparent", "Custom", "NONE"). "NONE" skips the cutoff.
 
         magfield_params (MagFieldParams): Magnetic field models.
 
@@ -1344,6 +1368,15 @@ def flight(
             - `transmission` (`bool`, default=False): Bool to enable or disable transmission computation
             - `transmissionRstep` (`float`, default=0.001): R ± transmissionRstep defines the transmission rigidity sampling range 
             - `transmissionsamples` (`int`, default=20): the number of sample rigidities to test within the sampling range
+
+        footprint_params (FootprintParams): Field line footprint parameters
+
+            Available keys:
+
+            - `footprint` (`bool`, default=False): Trace the field line through each point to its northern and southern footprints. Adds the columns "Footprint Latitude N", "Footprint Longitude N", "Footprint Status N" (and S), "Bmin [nT]", "L_shell" and "Invariant_Latitude" to flight_df. Status is "Footprint", "Magnetopause", "MaxDistance", "MaxSteps", "MaxTime" or "Ground" (start below footprintaltitude and the line never rises above it); latitude and longitude are NaN unless the status is "Footprint". Bmin is the minimum field strength along the line and L_shell the distance (Re) of that point, given for closed lines only. Uses the minaltitude, maxdistance, maxtime and maxsteps of integration_params
+            - `footprintaltitude` (`float`, default=100): Geodetic altitude of the footprints (km)
+
+        Use cutoff_comp="NONE" to skip the cutoff computation, e.g. when only footprints or asymptotic directions are needed.
         
         solar_wind_params (SolarWindParams): Solar wind parameters (optional for auto-retrieval). Defaults are quiet-time medians (Kp <= 1) of OMNI data, 1996-2025.
 
@@ -1425,6 +1458,7 @@ def flight(
 
             - `corenum` (`int`, default=None): Number of CPU cores for multicore processing
             - `Verbose` (`bool`, default=True): Enable verbose output
+            - `fieldmode` (`str`, default="analytic"): Only "analytic"; flight() uses a different date for every point
             - `delim` (`str`, default=";"): Delimiter for asymptotic output formatting
 
         data_retrieval_params (DataRetrievalParams): Data retrieval.
@@ -1506,6 +1540,7 @@ def flight(
     final_custom_field = {**CustomFieldParams.DEFAULTS, **custom_field_params}
     final_asymptotic = {**AsymptoticParams.DEFAULTS, **asymptotic_params}
     final_transmission = {**TransmissionParams.DEFAULTS, **transmission_params}
+    final_footprint = {**FootprintParams.DEFAULTS, **footprint_params}
 
     #remove unused variables from trajectory
     final_coordinate.pop("coordout", None)
@@ -1529,7 +1564,8 @@ def flight(
         **final_data_retrieval,
         **final_custom_field,
         **final_asymptotic,
-        **final_transmission
+        **final_transmission,
+        **final_footprint
     }
     
     # Only include solar wind/geomagnetic parameters if user provided them
@@ -1662,6 +1698,11 @@ def trace(
 
             - `corenum` (`int`, default=None): Number of CPU cores for multicore processing
             - `Verbose` (`bool`, default=True): Enable verbose output
+            - `fieldmode` (`str`, default="analytic"): "analytic" evaluates the external field at every step; "grid" evaluates it once on a 3-D grid (GSM) and interpolates it (faster for expensive models such as TA16_RBF). Not with externalmag="MHD"
+            - `gridres` (`float`, default=0.2): Grid spacing near Earth (Re); doubles at 4, 8 and 16 Re, capped at 1 Re
+            - `gridextent` (`tuple`, default=None): Grid box (xmin, xmax, ymin, ymax, zmin, zmax) in Re, GSM; None = (-80, 15, -30, 30, -30, 30). Zero field outside it
+            - `gridinterp` (`str`, default="monotonic"): "monotonic", "trilinear", "tricubic" or "divfree"
+            - `gridmemory` (`float`, default=None): RAM limit (GB); each worker holds its own copy of the grid. None = 85% of the available RAM
 
         data_retrieval_params (DataRetrievalParams): Data retrieval.
 
@@ -1857,6 +1898,11 @@ def magfield(
 
             - `corenum` (`int`, default=None): Number of CPU cores for multicore processing
             - `Verbose` (`bool`, default=True): Enable verbose output
+            - `fieldmode` (`str`, default="analytic"): "analytic" evaluates the external field at every step; "grid" evaluates it once on a 3-D grid (GSM) and interpolates it (faster for expensive models such as TA16_RBF). Not with externalmag="MHD"
+            - `gridres` (`float`, default=0.2): Grid spacing near Earth (Re); doubles at 4, 8 and 16 Re, capped at 1 Re
+            - `gridextent` (`tuple`, default=None): Grid box (xmin, xmax, ymin, ymax, zmin, zmax) in Re, GSM; None = (-80, 15, -30, 30, -30, 30). Zero field outside it
+            - `gridinterp` (`str`, default="monotonic"): "monotonic", "trilinear", "tricubic" or "divfree"
+            - `gridmemory` (`float`, default=None): RAM limit (GB); each worker holds its own copy of the grid. None = 85% of the available RAM
 
         data_retrieval_params (DataRetrievalParams): Data retrieval.
 
@@ -2096,6 +2142,11 @@ def transmission(
             - `corenum` (`int`, default=None): Number of CPU cores for multicore processing
             - `threadnum` (`int`, default=None): Number of threads per CPU core for Fortran computations
             - `Verbose` (`bool`, default=True): Enable verbose output
+            - `fieldmode` (`str`, default="analytic"): "analytic" evaluates the external field at every step; "grid" evaluates it once on a 3-D grid (GSM) and interpolates it (faster for expensive models such as TA16_RBF). Not with externalmag="MHD"
+            - `gridres` (`float`, default=0.2): Grid spacing near Earth (Re); doubles at 4, 8 and 16 Re, capped at 1 Re
+            - `gridextent` (`tuple`, default=None): Grid box (xmin, xmax, ymin, ymax, zmin, zmax) in Re, GSM; None = (-80, 15, -30, 30, -30, 30). Zero field outside it
+            - `gridinterp` (`str`, default="monotonic"): "monotonic", "trilinear", "tricubic" or "divfree"
+            - `gridmemory` (`float`, default=None): RAM limit (GB); each worker holds its own copy of the grid. None = 85% of the available RAM
 
         data_retrieval_params (DataRetrievalParams): Data retrieval.
 
@@ -2365,6 +2416,11 @@ def skymap(
             - `corenum` (`int`, default=None): Number of CPU cores for multicore processing
             - `threadnum` (`int`, default=None): Number of threads per CPU core for Fortran computations
             - `Verbose` (`bool`, default=True): Enable verbose output
+            - `fieldmode` (`str`, default="analytic"): "analytic" evaluates the external field at every step; "grid" evaluates it once on a 3-D grid (GSM) and interpolates it (faster for expensive models such as TA16_RBF). Not with externalmag="MHD"
+            - `gridres` (`float`, default=0.2): Grid spacing near Earth (Re); doubles at 4, 8 and 16 Re, capped at 1 Re
+            - `gridextent` (`tuple`, default=None): Grid box (xmin, xmax, ymin, ymax, zmin, zmax) in Re, GSM; None = (-80, 15, -30, 30, -30, 30). Zero field outside it
+            - `gridinterp` (`str`, default="monotonic"): "monotonic", "trilinear", "tricubic" or "divfree"
+            - `gridmemory` (`float`, default=None): RAM limit (GB); each worker holds its own copy of the grid. None = 85% of the available RAM
 
         data_retrieval_params (DataRetrievalParams): Data retrieval.
 

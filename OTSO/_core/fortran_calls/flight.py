@@ -10,7 +10,10 @@ from ..utils import fortran_data_utils
 from ..utils import cutoff_utils as cu
 from ..utils import transmission_utils as tu
 from ..utils import cpus_utils as cpu_util
+from ..utils.maglines_utils import invariant_latitude_from_L
 from ..data_classes.flight_data import FlightData
+
+FootprintStatus = {-1: "Ground", 1: "Magnetopause", -2: "MaxDistance", -3: "MaxSteps", -4: "MaxTime"}
 
 def FortranFlight(Data: list, DateArray: list, IOPT: list, WindArray: list, GArray: list, HArray: list,
                   JsonFile: str, FData: FlightData, queue: mp.Queue, cpus) -> None:
@@ -32,12 +35,17 @@ def FortranFlight(Data: list, DateArray: list, IOPT: list, WindArray: list, GArr
 
         if FData.cutoff_comp == "Apparent":
             returnvalues = cu.Apparent_cutoff(Position, FortranData, G, H, FData)
-        else:
+        elif FData.cutoff_comp != "NONE":
             returnvalues = cu.standard_cutoff(FortranData, G, H, FData)
         
         datetimeobj = date.convert_to_datetime(y)
 
-        R_high, R_eff, R_low, transparency = returnvalues
+        if FData.cutoff_comp != "NONE":
+            R_high, R_eff, R_low, transparency = returnvalues
+
+        if FData.footprint:
+            Footprint = np.zeros(10, dtype=np.float64)
+            OTSOLib.fieldfootprint(FortranData, FData.footprintaltitude, G, H, Footprint)
 
         if FData.transmission:
             Transmissiondf = tu.transmission(FortranData, R_high, R_low, Station, FData)
@@ -72,12 +80,23 @@ def FortranFlight(Data: list, DateArray: list, IOPT: list, WindArray: list, GArr
             "Date": datetimeobj.strftime("%Y-%m-%d %H:%M:%S"),
             "Latitude": x[1],
             "Longitude": x[2],
-            f"Altitude [{altunit}]": x[3],
-            "Ru [GV]": R_high,
-            "Rc [GV]": R_eff,
-            "Rl [GV]": R_low,
-            "PTF": transparency
+            f"Altitude [{altunit}]": x[3]
           }
+
+        if FData.cutoff_comp != "NONE":
+            record.update({"Ru [GV]": R_high, "Rc [GV]": R_eff, "Rl [GV]": R_low, "PTF": transparency})
+
+        if FData.footprint:
+            for hemisphere, i in (("N", 0), ("S", 4)):
+                found = Footprint[i + 2] == 1
+                record[f"Footprint Latitude {hemisphere}"] = round(float(Footprint[i]), 4) if found else np.nan
+                record[f"Footprint Longitude {hemisphere}"] = round(float(Footprint[i + 1]), 4) if found else np.nan
+                record[f"Footprint Status {hemisphere}"] = "Footprint" if found else FootprintStatus[int(Footprint[i + 3])]
+            closed = Footprint[2] == 1 and Footprint[6] == 1
+            L = float(Footprint[9]) if closed else np.nan
+            record["Bmin [nT]"] = round(float(Footprint[8]), 4) if closed else np.nan
+            record["L_shell"] = round(L, 4)
+            record["Invariant_Latitude"] = round(float(invariant_latitude_from_L(L)), 4) if closed else np.nan
 
         # Optional asymptotic
         if FData.asymptotic == "YES":

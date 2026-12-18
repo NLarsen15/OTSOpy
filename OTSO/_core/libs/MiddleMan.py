@@ -9,7 +9,7 @@ import weakref
 class Middleman(f90wrap.runtime.FortranModule):
     """
     Module middleman
-    Defined at MiddleMan.f95 lines 1-1248
+    Defined at MiddleMan.f95 lines 1-1384
     """
     @f90wrap.runtime.register_class("MiddleMan.FortranData")
     class FortranData(f90wrap.runtime.FortranDerivedType):
@@ -1494,7 +1494,7 @@ class Middleman(f90wrap.runtime.FortranModule):
         ------------------------------------------------------------------
         
         fieldtrace(self, filename, filenamelen, g8, h8)
-        Defined at MiddleMan.f95 lines 992-1129
+        Defined at MiddleMan.f95 lines 992-1127
         
         Parameters
         ----------
@@ -1508,25 +1508,44 @@ class Middleman(f90wrap.runtime.FortranModule):
             filenamelen=filenamelen, g8=g8, h8=h8)
     
     @staticmethod
-    def mhdstartupsorted(xu, yu, zu, mhdposition_in, mhdb_in, mhda_in, nx_split, \
+    def fieldfootprint(self, footaltitude, g8, h8, footprint, interface_call=False):
+        """
+        fieldfootprint(self, footaltitude, g8, h8, footprint)
+        Defined at MiddleMan.f95 lines 1136-1256
+        
+        Parameters
+        ----------
+        data : Fortrandata
+        footaltitude : float32
+        g8 : float array
+        h8 : float array
+        footprint : float array
+        """
+        _MiddleMan.f90wrap_middleman__fieldfootprint(data=self._handle, \
+            footaltitude=footaltitude, g8=g8, h8=h8, footprint=footprint)
+    
+    @staticmethod
+    def mhdstartupsorted(xu, yu, zu, mhdb_in, mhda_in, nax, nay, naz, nx_split, \
         ny_split, nz_split, mix, max_bn, miy, may, miz, maz, region_order_in, \
         start_x, end_x, start_y, end_y, start_z, end_z, num_regions, xulen, yulen, \
         zulen, uniform_grid, interp_method_in, interface_call=False):
         """
-        mhdstartupsorted(xu, yu, zu, mhdposition_in, mhdb_in, mhda_in, nx_split, \
+        mhdstartupsorted(xu, yu, zu, mhdb_in, mhda_in, nax, nay, naz, nx_split, \
             ny_split, nz_split, mix, max_bn, miy, may, miz, maz, region_order_in, \
             start_x, end_x, start_y, end_y, start_z, end_z, num_regions, xulen, yulen, \
             zulen, uniform_grid, interp_method_in)
-        Defined at MiddleMan.f95 lines 1135-1216
+        Defined at MiddleMan.f95 lines 1262-1340
         
         Parameters
         ----------
         xu : float array
         yu : float array
         zu : float array
-        mhdposition_in : float array
         mhdb_in : float array
         mhda_in : float array
+        nax : int32
+        nay : int32
+        naz : int32
         nx_split : int32
         ny_split : int32
         nz_split : int32
@@ -1551,7 +1570,7 @@ class Middleman(f90wrap.runtime.FortranModule):
         interp_method_in : int32
         """
         _MiddleMan.f90wrap_middleman__mhdstartupsorted(xu=xu, yu=yu, zu=zu, \
-            mhdposition_in=mhdposition_in, mhdb_in=mhdb_in, mhda_in=mhda_in, \
+            mhdb_in=mhdb_in, mhda_in=mhda_in, nax=nax, nay=nay, naz=naz, \
             nx_split=nx_split, ny_split=ny_split, nz_split=nz_split, mix=mix, \
             max_bn=max_bn, miy=miy, may=may, miz=miz, maz=maz, \
             region_order_in=region_order_in, start_x=start_x, end_x=end_x, \
@@ -1560,11 +1579,27 @@ class Middleman(f90wrap.runtime.FortranModule):
             uniform_grid=uniform_grid, interp_method_in=interp_method_in)
     
     @staticmethod
+    def mhdsetoutside(flags, xulen, yulen, zulen, interface_call=False):
+        """
+        mhdsetoutside(flags, xulen, yulen, zulen)
+        Defined at MiddleMan.f95 lines 1342-1352
+        
+        Parameters
+        ----------
+        flags : int array
+        xulen : int32
+        yulen : int32
+        zulen : int32
+        """
+        _MiddleMan.f90wrap_middleman__mhdsetoutside(flags=flags, xulen=xulen, \
+            yulen=yulen, zulen=zulen)
+    
+    @staticmethod
     def gse2gswtsy15(date, position_gse, wind, gotso, hotso, glen, position_gsw, \
         interface_call=False):
         """
         gse2gswtsy15(date, position_gse, wind, gotso, hotso, glen, position_gsw)
-        Defined at MiddleMan.f95 lines 1218-1248
+        Defined at MiddleMan.f95 lines 1354-1384
         
         Parameters
         ----------

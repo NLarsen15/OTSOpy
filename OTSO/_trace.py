@@ -9,6 +9,7 @@ def trace(**kwargs):
    from dataclasses import fields
    from ._core.otso_functions import otso_trace
    from ._core.data_classes.trace_data import TraceData
+   from ._core.utils import field_grid_utils
 
    allowed = {f.name for f in fields(TraceData)}
 
@@ -88,7 +89,11 @@ def trace(**kwargs):
        inputcoord = kwargs['inputcoord'], 
        Verbose = kwargs['Verbose'], 
        maxsteps = kwargs["maxsteps"],
-       max_degree = kwargs["max_degree"]
+       minaltitude = kwargs["minaltitude"],
+       maxdistance = kwargs["maxdistance"],
+       maxtime = kwargs["maxtime"],
+       max_degree = kwargs["max_degree"],
+       **field_grid_utils.grid_kwargs(kwargs)
    )
    
    trace = otso_trace.OTSO_trace(TraceDataInstance)

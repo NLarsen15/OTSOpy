@@ -106,33 +106,60 @@ def _check_vector_potential(XU, YU, ZU, B, A, tol=0.05):
                   RuntimeWarning)
 
 
-def MHDinitialise(MHDfile, MHDgridtype="auto", MHDinterpolation="trilinear"):
-      data = pd.read_csv(MHDfile)
-      x1 = data["X"].values.astype(np.float64)
-      y1 = data["Y"].values.astype(np.float64)
-      z1 = data["Z"].values.astype(np.float64)
-      bx = data["Bx"].values.astype(np.float64)
-      by = data["By"].values.astype(np.float64)
-      bz = data["Bz"].values.astype(np.float64)
-  
-      XU = np.unique(x1)
-      YU = np.unique(y1)
-      ZU = np.unique(z1)
-      
-      XUlen, YUlen, ZUlen = len(XU), len(YU), len(ZU)
-  
-      ix = np.searchsorted(XU, x1)
-      iy = np.searchsorted(YU, y1)
-      iz = np.searchsorted(ZU, z1)
-  
-      MHDposition = np.zeros((XUlen, YUlen, ZUlen, 3), dtype=np.float64)
-      MHDB = np.zeros((XUlen, YUlen, ZUlen, 3), dtype=np.float64)
+def _load_field_grid(folder):
+      from . import field_grid_utils
+      XU, YU, ZU, B = field_grid_utils.load_grid(folder)
+      MHDB = np.asfortranarray(B, dtype=np.float64)
+      del B
+      return XU, YU, ZU, MHDB
 
-      #if x1**2 + y1**2 + z1**2 < 1.0:
-      #  bx, by, bz = 0.0, 0.0, 0.0
-      MHDB[ix, iy, iz, :] = np.stack([bx, by, bz], axis=-1)
-      MHDposition[ix, iy, iz, :] = np.stack([x1, y1, z1], axis=-1)
-  
+
+def MHDinitialise(MHDfile, MHDgridtype="auto", MHDinterpolation="trilinear"):
+      # MHDfile: an MHD CSV file (X, Y, Z, Bx, By, Bz) or a field grid folder (fieldmode="grid")
+      from . import field_grid_utils
+      is_field_grid = field_grid_utils.is_grid_folder(MHDfile)
+      if is_field_grid:
+            XU, YU, ZU, MHDB = _load_field_grid(MHDfile)
+            XUlen, YUlen, ZUlen = len(XU), len(YU), len(ZU)
+            data = None
+            minX_global, maxX_global = XU.min(), XU.max()
+            minY_global, maxY_global = YU.min(), YU.max()
+            minZ_global, maxZ_global = ZU.min(), ZU.max()
+      else:
+            data = pd.read_csv(MHDfile)
+            x1 = data["X"].values.astype(np.float64)
+            y1 = data["Y"].values.astype(np.float64)
+            z1 = data["Z"].values.astype(np.float64)
+            bx = data["Bx"].values.astype(np.float64)
+            by = data["By"].values.astype(np.float64)
+            bz = data["Bz"].values.astype(np.float64)
+
+            XU = np.unique(x1)
+            YU = np.unique(y1)
+            ZU = np.unique(z1)
+
+            XUlen, YUlen, ZUlen = len(XU), len(YU), len(ZU)
+
+            ix = np.searchsorted(XU, x1)
+            iy = np.searchsorted(YU, y1)
+            iz = np.searchsorted(ZU, z1)
+
+            MHDposition = np.zeros((XUlen, YUlen, ZUlen, 3), dtype=np.float64)
+            MHDB = np.zeros((XUlen, YUlen, ZUlen, 3), dtype=np.float64)
+
+            #if x1**2 + y1**2 + z1**2 < 1.0:
+            #  bx, by, bz = 0.0, 0.0, 0.0
+            MHDB[ix, iy, iz, :] = np.stack([bx, by, bz], axis=-1)
+            MHDposition[ix, iy, iz, :] = np.stack([x1, y1, z1], axis=-1)
+
+            minX_global = np.min(MHDposition[:, :, :, 0])  # Min value in X axis for the whole grid
+            maxX_global = np.max(MHDposition[:, :, :, 0])  # Max value in X axis for the whole grid
+            minY_global = np.min(MHDposition[:, :, :, 1])  # Min value in Y axis for the whole grid
+            maxY_global = np.max(MHDposition[:, :, :, 1])  # Max value in Y axis for the whole grid
+            minZ_global = np.min(MHDposition[:, :, :, 2])  # Min value in Z axis for the whole grid
+            maxZ_global = np.max(MHDposition[:, :, :, 2])  # Max value in Z axis for the whole grid
+            del MHDposition
+
       # Chunking
       min_chunk = 10
       n_x_split = max(1, XUlen // min_chunk)
@@ -180,13 +207,6 @@ def MHDinitialise(MHDfile, MHDgridtype="auto", MHDinterpolation="trilinear"):
       start_z = [int(r[6]) for r in region_info]
       end_z   = [int(r[7]) for r in region_info]
   
-      minX_global = np.min(MHDposition[:, :, :, 0])  # Min value in X axis for the whole grid
-      maxX_global = np.max(MHDposition[:, :, :, 0])  # Max value in X axis for the whole grid
-      minY_global = np.min(MHDposition[:, :, :, 1])  # Min value in Y axis for the whole grid
-      maxY_global = np.max(MHDposition[:, :, :, 1])  # Max value in Y axis for the whole grid
-      minZ_global = np.min(MHDposition[:, :, :, 2])  # Min value in Z axis for the whole grid
-      maxZ_global = np.max(MHDposition[:, :, :, 2])  # Max value in Z axis for the whole grid
-
       del data
 
       # MHDgridtype selects how the Fortran interpolator looks up the
@@ -235,17 +255,26 @@ def MHDinitialise(MHDfile, MHDgridtype="auto", MHDinterpolation="trilinear"):
             )
 
       if interp_method == 3:
-            MHDA = _build_vector_potential(XU, YU, ZU, MHDposition, MHDB)
+            MHDA = _build_vector_potential(XU, YU, ZU, None, MHDB)
       else:
-            MHDA = np.zeros_like(MHDB)
+            # only "divfree" uses the vector potential
+            MHDA = np.zeros((1, 1, 1, 3), dtype=np.float64, order="F")
+      nax, nay, naz = MHDA.shape[:3]
 
       # Call Fortran (numpy arrays are passed directly - f2py converts them to
       # Fortran-contiguous arrays itself, so there is no need to go through
       # Python lists first)
       OTSOLib.mhdstartupsorted(
           XU, YU, ZU,
-          MHDposition, MHDB, MHDA, n_x_split, n_y_split, n_z_split,
+          MHDB, MHDA, nax, nay, naz, n_x_split, n_y_split, n_z_split,
           minX_global,maxX_global,minY_global,maxY_global,minZ_global,maxZ_global,
           region_order, start_x, end_x,
           start_y, end_y, start_z, end_z,
           num_regions,XUlen, YUlen, ZUlen, uniform_grid, interp_method)
+
+      del MHDB, MHDA
+
+      if is_field_grid:
+            outside = field_grid_utils.load_outside(MHDfile)
+            if outside is not None:
+                  OTSOLib.mhdsetoutside(np.asfortranarray(outside, dtype=np.int32), XUlen, YUlen, ZUlen)

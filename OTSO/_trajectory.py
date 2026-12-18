@@ -12,6 +12,7 @@ def trajectory(Stations,
     from dataclasses import fields
     from ._core.otso_functions import otso_trajectory
     from ._core.data_classes.trajectory_data import TrajectoryData
+    from ._core.utils import field_grid_utils
 
     allowed = {f.name for f in fields(TrajectoryData)}
 
@@ -106,7 +107,8 @@ def trajectory(Stations,
         totalbetacheck = kwargs['totalbetacheck'],
         maxsteps = kwargs['maxsteps'],
         threadnum = kwargs['threadnum'],
-        max_degree = kwargs["max_degree"]
+        max_degree = kwargs["max_degree"],
+        **field_grid_utils.grid_kwargs(kwargs)
     )
 
     trajectory = otso_trajectory.OTSO_trajectory(TrajectoryDataInstance)

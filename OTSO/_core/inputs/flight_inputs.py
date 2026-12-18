@@ -34,7 +34,12 @@ def FlightInputs(Data: FlightData) -> None:
 
      Data.integrationmodel = input_utils.intmodel_check(Data.intmodel)
 
-     Data.Rcomp, Data.zenith, Data.azimuth = input_utils.cutoff_comp_check(Data.cutoff_comp, Data.zenith, Data.azimuth)
+     input_utils.footprint_check(Data.footprint, Data.footprintaltitude, Data.cutoff_comp, Data.transmission)
+
+     if Data.cutoff_comp == "NONE":
+          Data.Rcomp = 0
+     else:
+          Data.Rcomp, Data.zenith, Data.azimuth = input_utils.cutoff_comp_check(Data.cutoff_comp, Data.zenith, Data.azimuth)
 
      ServerData = input_utils.serverdata_check(Data.serverdata)
 

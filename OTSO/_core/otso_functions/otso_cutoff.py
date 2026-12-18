@@ -12,13 +12,16 @@ import json
 from ..custom_classes import cores
 from ..livedata import file_clean
 from ..inputs import cutoff_inputs
+from ..utils import field_grid_utils
 from ..fortran_calls import cutoff
 from ..readme_generators import cutoff_readme
 from ..data_classes.cutoff_data import CutoffData
 
+@field_grid_utils.with_cleanup
 def OTSO_cutoff(CutoffDataInstance: 'CutoffData') -> object:
 
     cutoff_inputs.CutoffInputs(CutoffDataInstance)
+    field_grid_utils.prepare(CutoffDataInstance)
 
     File = tempfile.NamedTemporaryFile(delete=False, suffix=".json").name
     lock = mp.Lock()

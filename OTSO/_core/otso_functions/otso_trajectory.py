@@ -13,13 +13,16 @@ import pandas as pd
 from ..custom_classes import cores
 from ..livedata import file_clean
 from ..inputs import trajectory_inputs
+from ..utils import field_grid_utils
 from ..fortran_calls import trajectory
 from ..readme_generators import trajectory_readme
 from ..data_classes.trajectory_data import TrajectoryData
 
+@field_grid_utils.with_cleanup
 def OTSO_trajectory(TrajectoryDataInstance: 'TrajectoryData') -> list:
 
     trajectory_inputs.TrajectoryInputs(TrajectoryDataInstance)
+    field_grid_utils.prepare(TrajectoryDataInstance)
 
     lock = mp.Lock()
 

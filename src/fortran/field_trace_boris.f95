@@ -5,6 +5,7 @@
 !
 ! INPUT:
 ! Bsign - Direction sign for field line tracing (+1 or -1)
+! StepSize - Step length along the field line [m]
 !
 ! OUTPUT:
 ! Bfield - Magnetic field vector at the new position [nT]
@@ -12,7 +13,7 @@
 !
 ! ************************************************************************************************************************************
 subroutine Boris_FieldTrace_Advanced(PositionArray, &
-    secondTotal, DistanceTraveled, Bsign, Bfield)
+    secondTotal, DistanceTraveled, Bsign, StepSize, Bfield)
 
     use SharedParameters
     implicit none
@@ -22,6 +23,7 @@ subroutine Boris_FieldTrace_Advanced(PositionArray, &
     real(8), intent(inout) :: DistanceTraveled
 
     real(8), intent(in) :: Bsign
+    real(8), intent(in) :: StepSize
     real(8), intent(out) :: Bfield(3)
 
     real(8) :: x0(3), xhalf(3), x1(3)
@@ -45,7 +47,7 @@ subroutine Boris_FieldTrace_Advanced(PositionArray, &
     !print *, "Field direction sign (Bsign):", Bsign
 
     ! Step size and time step for Boris method
-    dt = 10000.0  ! meters (same as other methods for consistency)
+    dt = StepSize
     dt_half = dt / 2.0
     speed_norm = 1.0  ! Normalized speed for field line following
 
@@ -114,9 +116,9 @@ subroutine Boris_FieldTrace_Advanced(PositionArray, &
     ! Boris Step 3: Complete the step with updated velocity
     !print *, "-----------------------------------------"
     !print *, "Boris Advanced Step 3: Complete position advance"
-    Xnew(1) = xhalf(1) + vhalf(1) * dt_half
-    Xnew(2) = xhalf(2) + vhalf(2) * dt_half
-    Xnew(3) = xhalf(3) + vhalf(3) * dt_half
+    Xnew(1) = xGSM(1) + vhalf(1) * dt
+    Xnew(2) = xGSM(2) + vhalf(2) * dt
+    Xnew(3) = xGSM(3) + vhalf(3) * dt
 
     !print *, "New position (GSM meters):", Xnew(1), Xnew(2), Xnew(3)
 

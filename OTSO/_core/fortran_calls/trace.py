@@ -62,17 +62,16 @@ def FortranTrace(Data: list, TraceDataInstance: TraceData, queue: mp.Queue, Json
 
 
       # Rename columns based on coordinate system
-      coordsystem2 = "GSM"
       columns = Trace.columns
       new_columns = None
 
       if CoordinateSystem == "GDZ":
           column_names = ["alt [km]", "latitude", "longitude"]
-          new_columns = [f"{column_names[i]}" if i < 3 else f"{col}_{coordsystem2} [nT]" for i, col in enumerate(columns)]
+          new_columns = [f"{column_names[i]}" if i < 3 else col for i, col in enumerate(columns)]
 
       elif CoordinateSystem == "SPH":
           column_names = ["radius [Re]", "latitude", "longitude"]
-          new_columns = [f"{column_names[i]}" if i < 3 else f"{col}_{coordsystem2} [nT]" for i, col in enumerate(columns)]
+          new_columns = [f"{column_names[i]}" if i < 3 else col for i, col in enumerate(columns)]
 
       if new_columns:
         Trace.columns = new_columns
@@ -93,7 +92,7 @@ def FortranTrace(Data: list, TraceDataInstance: TraceData, queue: mp.Queue, Json
       # Convert dataframe into JSON-compatible format
       record = {
           "location": name,
-          f"altitude [{altunit}]": TraceDataInstance.startaltitude,
+          f"altitude [{altunit}]": float(TraceDataInstance.startaltitude),
           "Trace": {
               "columns": Trace.columns.tolist(),
               "data": Trace.values.tolist()

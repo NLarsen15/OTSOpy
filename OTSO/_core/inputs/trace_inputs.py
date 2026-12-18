@@ -35,9 +35,6 @@ def TraceInputs(Data: TraceData) -> None:
      
      input_utils.DataCheck(ServerData,LiveData,EventDate)
 
-     Data.minaltitude = 0
-     Data.maxdistance = 10000
-     Data.maxtime = 0
      AtomicNum = 1
      AntiCheck = 1
      Data.integrationmodel = 7

@@ -15,10 +15,12 @@ import json
 
 from ..livedata import file_clean
 from ..inputs import skymap_inputs
+from ..utils import field_grid_utils
 from ..fortran_calls import skymap
 from ..readme_generators import skymap_readme
 from ..data_classes.skymap_data import SkymapData
 
+@field_grid_utils.with_cleanup
 def OTSO_skymap(SkymapData: SkymapData) -> list:
 
     gc.enable()
@@ -29,6 +31,7 @@ def OTSO_skymap(SkymapData: SkymapData) -> list:
     next_cpu = 0
 
     skymap_inputs.SkymapInputs(SkymapData)
+    field_grid_utils.prepare(SkymapData)
     
     ChildProcesses = []
 

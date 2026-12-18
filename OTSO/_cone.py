@@ -10,6 +10,7 @@ def cone(Stations, customlocations=None, **kwargs):
     from dataclasses import fields
     from ._core.otso_functions import otso_cone
     from ._core.data_classes.cone_data import ConeData
+    from ._core.utils import field_grid_utils
 
     allowed = {f.name for f in fields(ConeData)}
 
@@ -110,7 +111,8 @@ def cone(Stations, customlocations=None, **kwargs):
         transmission = kwargs['transmission'],
         transmissionsamples = kwargs['transmissionsamples'],
         transmissionRstep = kwargs['transmissionRstep'],
-        max_degree = kwargs["max_degree"]
+        max_degree = kwargs["max_degree"],
+        **field_grid_utils.grid_kwargs(kwargs)
     )
     
     cone = otso_cone.OTSO_cone(ConeDataInstance)

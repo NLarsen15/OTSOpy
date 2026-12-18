@@ -97,9 +97,10 @@
        IOPT = 7
        END IF
 
-       IF (IOP.NE.IOPT) THEN
+! TSY89module (A, IOP) is shared with the other T89 versions: separate cache key
+       IF (IOP.NE.IOPT+100) THEN
 
-       IOP=IOPT
+       IOP=IOPT+100
        DO 1 I=1,30
        A(I)=PARAM(I,IOPT)
 1      END DO

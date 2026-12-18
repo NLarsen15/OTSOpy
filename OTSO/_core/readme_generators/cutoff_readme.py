@@ -15,7 +15,7 @@ def READMECutoff(Data: CutoffData, EventDate, Printtime) -> str:
     
     Internal = InternalModelCheck(Data.internalmag)
 
-    External = ExternalModelCheck(Data.model)
+    External = ExternalModelCheck(Data.model, Data)
 
     PauseModel = MagnetopauseModelCheck(Data.magnetopauseinput, Data.spheresize)
     

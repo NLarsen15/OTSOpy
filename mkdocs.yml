@@ -63,6 +63,7 @@ nav:
       - Outputs:
           - Asymptotic directions: params/asymptotic_params.md
           - Transmission function: params/transmission_params.md
+          - Field line footprints: params/footprint_params.md
           - Coordinate systems: params/coordinate_params.md
       - Run settings:
           - Date and time: params/datetime_params.md

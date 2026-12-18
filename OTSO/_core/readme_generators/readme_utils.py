@@ -44,14 +44,18 @@ def InternalModelCheck(model: str) -> str:
 
     return model if model in InternalModels else "Unknown Internal Model"
     
-def ExternalModelCheck(model: list) -> str:
+def ExternalModelCheck(model: list, Data=None) -> str:
         ExternalModels = [
         "No External Field", "Tsyganenko 87 Short", "Tsyganenko 87 Long", "Tsyganenko 89a",
         "Tsyganenko 96", "Tsyganenko 01", "Tsyganenko 01 Storm", "Tsyganenko 04", "Tsyganenko 89c",
         "Tsyganenko 15 N Model", "Tsyganenko 15 B Model", "TA16 RBF Model"
     ]
         External = ExternalModels[model[1]] if 0 <= model[1] <= 11 else "Unknown External Model"
-        if model[1] == 99:
+        analytic = getattr(Data, "_analytic_external", None)
+        if model[1] == 99 and analytic is not None:
+             from ..utils import field_grid_utils
+             External = ExternalModelCheck([model[0], analytic], None) + "\n" + field_grid_utils.describe(Data)
+        elif model[1] == 99:
              External = "MHD file"
         elif model[1] == 100:
              External = "Tsyganenko 89 Refit"

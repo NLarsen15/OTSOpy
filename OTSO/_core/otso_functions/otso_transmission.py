@@ -12,17 +12,20 @@ import json
 from ..custom_classes import cores
 from ..livedata import file_clean
 from ..inputs import transmission_inputs
+from ..utils import field_grid_utils
 from ..fortran_calls import transmission
 from ..readme_generators import transmission_readme
 from ..data_classes.transmission_data import TransmissionData
 
 
+@field_grid_utils.with_cleanup
 def OTSO_transmission(TransmissionDataInstance: TransmissionData) -> list:
 
     File = tempfile.NamedTemporaryFile(delete=False, suffix=".json").name
     lock = mp.Lock()
 
     transmission_inputs.TransmissionInputs(TransmissionDataInstance)
+    field_grid_utils.prepare(TransmissionDataInstance)
 
     ChildProcesses = []
 
